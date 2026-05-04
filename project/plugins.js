@@ -2068,10 +2068,10 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			SKILLBAR_HORIZONTAL_HEIGHT: core.__PIXELS__ * 0.3 - 1,
 			SKILLBAR_VERTICAL_WIDTH: core.__PIXELS__ * 0.3,
 			// 装备栏水平高/垂直宽
-			EQUIPBAR_HORIZONTAL_HEIGHT: core.__PIXELS__ * 0.3,
+			EQUIPBAR_HORIZONTAL_HEIGHT: core.__PIXELS__ * 0.24,
 			EQUIPBAR_VERTICAL_WIDTH: core.__PIXELS__ * 0.3,
 			// 物品栏水平高/垂直宽
-			ITEMBAR_HORIZONTAL_HEIGHT: core.__PIXELS__ * 0.5,
+			ITEMBAR_HORIZONTAL_HEIGHT: core.__PIXELS__ * 0.56,
 			ITEMBAR_VERTICAL_WIDTH: core.__PIXELS__ * 0.7,
 			// 工具栏水平高/垂直高
 			TOOLBAR_HORIZONTAL_HEIGHT: core.__PIXELS__ * 0.2 - 3,
@@ -2126,19 +2126,18 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				totalWidthScaled = (HORIZONTAL_TOTALWIDTH - 2 * BORDER) * core.domStyle.scale + 2 * BORDER;
 				totalHeightScaled = (core.__PIXELS__ + MESSAGEBOX_HEIGHT) * core.domStyle.scale;
 			}
-			// const statusDisplayArr = this._shouldDisplayStatus(), count = statusDisplayArr.length;
-			// let statusCanvas = core.flags.statusCanvas, statusCanvasRows = core.values.statusCanvasRowsOnMobile || 3;
-			// const col = statusCanvas ? statusCanvasRows : Math.ceil(count / 3);
-			// if (col > 5) {
-			// 		if (statusCanvas) alert("自绘状态栏的在竖屏下的行数应不超过5！");
-			// 		else alert("当前状态栏数目(" + count + ")大于15，请调整到不超过15以避免手机端出现显示问题。");
-			// }
+			// 用于绘制状态
+			const statusDisplayArr = this._shouldDisplayStatus(), count = statusDisplayArr.length;
+			// let statusCanvasRows = core.values.statusCanvasRowsOnMobile || 3;
+			// const col = statusCanvasRows;
+			const col = 3; // 垂直状态显示行数
 			const globalAttribute = core.status.globalAttribute || core.initStatus.globalAttribute;
 
 			const obj = {
 					clientWidth: clientWidth,
 					clientHeight: clientHeight,
 					BORDER: BORDER,
+					border: BORDER + 'px',
 					barWidthScaled: BAR_WIDTH * core.domStyle.scale,
 					barHeightScaled: BAR_HEIGHT * core.domStyle.scale,
 					messageBoxHeightScaled: MESSAGEBOX_HEIGHT * core.domStyle.scale,
@@ -2157,16 +2156,16 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					globalBackGround: CONTENTS.GLOBAL_BACKGROUND,
 					totalWidthScaled: totalWidthScaled,
 					totalHeightScaled: totalHeightScaled,
+					// 状态栏状态绘制需要
 					globalAttribute: globalAttribute,
-					border: BORDER + 'px'
-					// border: '3px ' + core.arrayToRGBA(globalAttribute.borderColor) + ' solid',
-					// statusDisplayArr: statusDisplayArr,
-					// count: count,
-					// col: col,
-					// statusBarHeightInVertical: core.domStyle.isVertical ? (32 * col + 6) * core.domStyle.scale + 2 * BORDER : 0,
+					statusDisplayArr: statusDisplayArr,
+					count: count,
+					col: col,
+					is15x15: false,
+					// statusBarHeightInVertical: core.domStyle.isVertical ? 32 * col * core.domStyle.scale + 2 * BORDER : 0,
 					// toolbarHeightInVertical: core.domStyle.isVertical ? 38 * core.domStyle.scale + 2 * BORDER : 0,
 					// extendToolbar: extendToolbar,
-					// is15x15: false,
+					
 					// hideLeftStatusBar
 			};
 			this._doResize(obj);
@@ -2419,11 +2418,67 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 						reLoc.x = core.dom.statusBar.offsetWidth + 3;
 						reLoc.y = core.dom.messageBox.offsetHeight + 3;
 				}
-
 				const left = core.dom.gameGroup.offsetLeft + reLoc.x;
 				const top = core.dom.gameGroup.offsetTop + reLoc.y;
 				const loc = { 'x': Math.max(x - left, 0), 'y': Math.max(y - top, 0), 'size': size };
 				return loc;
+		}
+		control.prototype._resize_status = function (obj) {
+			let statusHeight;
+			if (core.domStyle.isVertical) {
+					statusHeight = 32 * core.domStyle.scale * 0.8;
+			} else {
+					statusHeight = (Math.floor(core.__SIZE__ * 0.7)) / obj.count * 32 * core.domStyle.scale * 0.8;
+			}
+			// status
+			for (let i = 0; i < core.dom.status.length; ++i) {
+					let id = core.dom.status[i].id, style = core.dom.status[i].style;
+					if (id.endsWith("Col")) id = id.substring(0, id.length - 3);
+					style.display = obj.statusDisplayArr.indexOf(id) < 0 ? 'none' : 'block'; // 判断显示哪些状态的div块儿，全塔属性处修改
+					style.margin = 3 * core.domStyle.scale + "px";
+					style.height = statusHeight + "px";
+					style.maxWidth = obj.BAR_WIDTH * core.domStyle.scale * (core.domStyle.isVertical ? 0.95 : 1)  + "px";
+					if (obj.is15x15 && !core.domStyle.isVertical)
+							style.marginLeft = 11 * core.domStyle.scale + "px";
+			}
+			// statusLabels, statusTexts
+			for (let i = 0; i < core.dom.statusLabels.length; ++i) {
+					core.dom.statusLabels[i].style.lineHeight = statusHeight + "px";
+					core.dom.statusLabels[i].style.marginLeft = 6 * core.domStyle.scale + "px";
+			}
+			for (let i = 0; i < core.dom.statusTexts.length; ++i) {
+					core.dom.statusTexts[i].style.color = core.arrayToRGBA(obj.globalAttribute.statusBarColor);
+			}
+			// keys
+			if (core.flags.statusBarItems.indexOf('enableGreenKey') >= 0) {
+					core.dom.keyCol.style.fontSize = '0.75em';
+					core.statusBar.greenKey.style.display = '';
+			} else {
+					core.dom.keyCol.style.fontSize = '';
+					core.statusBar.greenKey.style.display = 'none';
+			}
+		}
+		control.prototype._resize_tools = function (obj) {
+			let toolsHeight = 32 * core.domStyle.scale * (core.domStyle.isVertical && !obj.is15x15 ? 0.6 : 0.8);
+			let toolsMarginLeft; // 图标左边距
+			if (core.domStyle.isVertical)
+					toolsMarginLeft = (core.__HALF_SIZE__ - 3) * 3 * core.domStyle.scale;
+			else
+					toolsMarginLeft = (obj.BAR_WIDTH * core.domStyle.scale - toolsHeight * 4) / 5;
+			for (let i = 0; i < core.dom.tools.length; ++i) {
+					var style = core.dom.tools[i].style;
+					style.height = toolsHeight + "px";
+					style.marginLeft = toolsMarginLeft + "px";
+					style.marginTop = 2 * core.domStyle.scale + "px"
+			}
+			core.dom.hard.style.lineHeight = toolsHeight + "px";
+			if (core.domStyle.isVertical) {
+					core.dom.hard.style.width = "20px";
+			}
+			else {
+					core.dom.hard.style.width = obj.BAR_WIDTH * core.domStyle.scale - 6 - 2 * toolsMarginLeft + "px";
+					if (!obj.is15x15) core.dom.hard.style.marginTop = 0;
+			}
 		}
 	}
 }
