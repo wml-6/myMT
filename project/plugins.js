@@ -2005,181 +2005,306 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		// 		if (callback) callback();
 		// }
 		},
-		"redrawInterface": function () {
-		// 我的方向是先从重构页面布局开始（本人对样板布局有点不习惯，我打算自己写提升体验感）
-		// 我打算把游戏界面改成左右边栏+顶部消息提示框+游戏界面，边栏中自定义各种区域
-		// 原界面：
-		// |-----------|-----------|
-		// | statusBar |					 |
-		// |-----------| gameGroup |
-		// |  toolBar  |					 |
-		// |-----------|-----------|
-		// 重构界面：
-		// 竖屏：
-		// <gameGroup>
-		// 		<statusBar> | <equipBar>
-		// 		<messageBox>
-		// 		<gameDraw>
-		// 		<itemBar> | <skillBar>
-		// 		<toolBar>
-		// 横屏：
-		// |-----------|-----------|-----------|
-		// |     		    messageBox      	     |
-		// |-----------|-----------|-----------|
-		// | statusBar |					 |  equipBar |
-		// |-----------| gameDraw  |  itemBar  |
-		// | skillBar  |					 |  toolBar  |
-		// |-----------|-----------|-----------|
+		"reLayout": function () {
+			// 我的方向是先从重构页面布局开始（本人对样板布局有点不习惯，我打算自己写提升体验感）
+			// 我打算把游戏界面改成左右边栏+顶部消息提示框+游戏界面，边栏中自定义各种区域
+			// 原界面：
+			// |-----------|-----------|
+			// | statusBar |					 |
+			// |-----------| gameGroup |
+			// |  toolBar  |					 |
+			// |-----------|-----------|
+			// 重构界面：
+			// 竖屏：（itemsBox与equipsBox在toolBar里）
+			// |--------------|--------|
+			// |   statusBar  |skillBar|
+			// |--------------|--------|
+			// |      messageBox       |
+			// |-----------------------|
+			// |											 |
+			// |									 		 |
+			// |				gameDraw       |
+			// |											 |
+			// |											 |
+			// |-----------------------|
+			// |				toolBar				 |
+			// |-----------------------|
+			// 横屏：
+			// |-----------|-----------|-----------|
+			// |     		    messageBox      	     |
+			// |-----------|-----------|-----------|
+			// | statusBar |					 |  equipBar |
+			// |-----------| gameDraw  |  itemBar  |
+			// | skillBar  |					 |  toolBar  |
+			// |-----------|-----------|-----------|
 
-		// 以下都是常量，这样写的话如有需要只需要改core.__SIZE__的值即可，如有需要自行调整
-		// core._PX_与core._PY_也写上，避免不兼容（之后尽量用core.__PIXELS__）
-		// 源码在core.js中
-    core.__SIZE__ = 13;
-    core.__PIXELS__ = core.__SIZE__ * 32;
-    core.__HALF_SIZE__ = Math.floor(core.__SIZE__ / 2);
-		core._WIDTH_ = core._HEIGHT_ = core.__SIZE__;
-		core._PX_ = core._PY_ = core.__PIXELS__;
-		core._HALF_WIDTH_ = core._HALF_HEIGHT_ = core.__HALF_SIZE__;
+			// 关于界面的说明：
+			// 我们知道游戏开始时会进行初始化，其中包括control.js中的resize函数调整界面布局
+			// 因此我们应该知道程序何时调用resize，而具体某个块儿当执行resize时，我们要判断是否调用_update函数（优化没必要的运行）
 
-		// 修改HTML
-		// 添加元素
-		const gameGroup = core.dom.gameGroup;
-		const IDs = ["messageBox", "statusBar", "skillBar", "gameDraw", "equipBar", "itemBar", "toolBar"];
-		IDs.forEach(id => {
-			if (["statusBar", "gameDraw", "toolBar"].includes(id)) return;
-			const div = document.createElement('div');
-			div.setAttribute('id', id);
-			gameGroup.appendChild(div);
-			core.dom[id] = document.getElementById(id); // 注册到main.dom中，方便之后使用
-		});
-
-		
-		// 存放一些之后需要修改或调整用到的常量（这样就不用到处翻了）
-		const CONTENTS = {
-			// UI尺寸
-			BORDER: 2, // 间隙
-			BAR_WIDTH: core.__PIXELS__ * 0.34, // 水平边栏宽
-			BAR_HEIGHT: core.__PIXELS__ * 0.2, // 垂直边栏高
-			MESSAGEBOX_HEIGHT: core.__PIXELS__ * 0.05, // 消息框高
-			// 状态栏水平高/垂直宽
-			STATUSBAR_HORIZONTAL_HEIGHT: core.__PIXELS__ * 0.7,
-			STATUSBAR_VERTICAL_WIDTH: core.__PIXELS__ * 0.7,
-			// 技能栏水平高/垂直宽
-			SKILLBAR_HORIZONTAL_HEIGHT: core.__PIXELS__ * 0.3 - 1,
-			SKILLBAR_VERTICAL_WIDTH: core.__PIXELS__ * 0.3,
-			// 装备栏水平高/垂直宽
-			EQUIPBAR_HORIZONTAL_HEIGHT: core.__PIXELS__ * 0.24,
-			EQUIPBAR_VERTICAL_WIDTH: core.__PIXELS__ * 0.3,
-			// 物品栏水平高/垂直宽
-			ITEMBAR_HORIZONTAL_HEIGHT: core.__PIXELS__ * 0.56,
-			ITEMBAR_VERTICAL_WIDTH: core.__PIXELS__ * 0.7,
-			// 工具栏水平高/垂直高
-			TOOLBAR_HORIZONTAL_HEIGHT: core.__PIXELS__ * 0.2 - 3,
-			TOOLBAR_VERTICAL_HEIGHT: core.__PIXELS__ * 0.1,
-			// 缩放比
-			SCALES_LIST: [1, 1.25, 1.5], 
-			// 背景
-			GLOBAL_BACKGROUND: "url(project/materials/ground.png) repeat",
-		}
-		// 覆写resize
-		control.prototype.resize = function () {
-			if (main.mode == 'editor') return;
+			// 修改HTML
+			// 我们希望这一步程序只执行一次，但又需要每次resize时判断core.domStyle.isVertical
+			// 因此我们需要把这段代码封装到一个函数而不是直接暴露，当初始化或者需要resize时判断core.domStyle.isVertical并调用该函数
+			// 关于return isVertical的作用后面讲
+			this.reLayout = function (isVertical) {
+				if (isVertical == core.domStyle.isVertical) return isVertical;
+				// console.log(isVertical);
+				isVertical = core.domStyle.isVertical;
+				// console.log(isVertical);
+				core.dom.statusBar.remove();
+				core.dom.toolBar.remove();
+				const gameGroup = core.dom.gameGroup;
+				if (isVertical) {
+					// console.log('test2');
+					const layoutList = ['statusBar', 'skillBar', 'messageBox', 'gameDraw', 'toolBar'];
+					return isVertical
+					// 后面再写
+				} else {
+					// console.log('test1');
+					const layoutList = ['topBox', 'leftBar', 'gameView', 'rightBar'];
+					const leftBarList = ['statusBar', 'toolBar'];
+					const rightBarList = ['equipBar', 'itemBar', 'skillBar']
+					layoutList.forEach(i => {
+						const div = document.createElement('div');
+						div.id = i;
+						div.className = 'layout';
+						gameGroup.appendChild(div);
+						switch (i) {
+							case 'topBox':
+								const messageBox = document.getElementById(i);
+								core.dom[i] = messageBox;
+								break;
+							case 'gameView':
+								document.getElementById(i).replaceWith(core.dom.gameDraw);
+								break;
+							case 'leftBar':
+								leftBarList.forEach(id => {
+									const div = document.createElement('div');
+									div.id = id;
+									document.getElementById(i).appendChild(div);
+									core.dom[id] = document.getElementById(id);
+								});
+								break;
+							case 'rightBar':
+								rightBarList.forEach(id => {
+									const div = document.createElement('div');
+									div.id = id;
+									document.getElementById(i).appendChild(div);
+									core.dom[id] = document.getElementById(id);
+								});
+								break;
+						}
+					});
+					////// statusBar //////
+					const statusBar = core.dom.statusBar;
+					const statusList = ['floor', 'name', 'lv', 'hpmax', 'hp', 'mana', 'atk', 'def', 'mdef', 'money', 'exp', 'up', 'skill', 'key', 'pzf', 'debuff'];
+					statusList.forEach(id => {
+						const div = document.createElement('div');
+						div.className = 'status';
+						div.id = id;
+						statusBar.appendChild(div);
+					});
+					core.dom.status = document.getElementsByClassName('status');
+					////// toolBar //////
+					// 原HTML是直接插入<img>，我使用grid布局创建2×4的<div>，并将每个<img>添加到<div>中，之后需要修改图标替换<img>而不修改原有布局，如有需要则调整grid布局
+					// 另外，我将怪物手册、楼传等需要获取的归到之后的itemBar里，toolBox（背包）外显为equipBar与itemBar
+					const toolBar = core.dom.toolBar;
+					Object.assign(toolBar.style, {
+						display: 'grid',
+						gridTemplateRows: '1fr 1fr',
+						gridTemplateColumns: 'repeat(4, 1fr)',
+					});
+					const toolsList = [
+						'changeToBottom', 'keyBoard', 'quickLoad', 'quickShop', 'extraFunc', 'save', 'load', 'settings',
+						'changeToSetting', 'btn1', 'btn2', 'btn3', 'btn4', 'btn5', 'btn6', 'btn7'
+					];
+					toolsList.forEach(id => {
+						const img = document.createElement('img');
+						img.id = id;
+						img.className = 'tool';
+					});
+					core.dom.tools = document.getElementsByClassName('tool');
+					for (i = 0; i < toolsList.length / 2; i++) {
+						const div = document.createElement('div');
+						div.id = `tool_${i}`; // tool_1 ~ tool_8，这里是反引号
+						div.className = 'toolBox';
+						toolBar.appendChild(div);
+					};
+					core.dom.toolBoxes = document.getElementsByClassName('toolBox');
+					////// equipBar //////
+					const equipBar = core.dom.equipBar;
+					Object.assign(equipBar.style, {
+						display: 'grid',
+						gridTemplateColumns: '2fr 1fr',
+						gridTemplateRows: '1fr 1fr',
+					});
+					const equipList = ['weaponText', 'weaponIcon', 'shieldText', 'shield']
+					equipList.forEach(id => {
+						const div = document.createElement('div');
+						div.id = id;
+						equipBar.appendChild(div);
+					});
+					////// itemBar //////
+					const itemBar = core.dom.itemBar;
+					const cols = 3, rows = 5;
+					Object.assign(itemBar.style, {
+						display: 'grid',
+						gridTemplateColumns: `repeat(${cols}, 1fr)`,
+						gridTemplateRows: `repeat(${rows}, 1fr)`,
+					});
+					for (i = 0; i < cols * rows; i++) {
+						const div = document.createElement('div');
+						div.className = 'item';
+						itemBar.appendChild(div);
+					};
+					core.dom.items = document.getElementsByClassName('item');
+					////// skillBar //////
+					const skillBar = core.dom.skillBar;
+					Object.assign(skillBar.style, {
+						display: 'grid',
+						gridTemplateColumns: '2fr 1fr',
+						gridTemplateRows: '1fr 1fr',
+					});
+					const skillList = ['skill_1', 'passiveSkill', 'skill_2', 'skillsBox'];
+					skillList.forEach(id => {
+						const div = document.createElement('div');
+						div.id = id;
+						if (id != 'skillsBox') {
+							div.className = 'skill'
+						};
+						skillBar.appendChild(div);
+					})
+					core.dom.skills = document.getElementsByClassName('skill');
+					core.dom.skillsBox = document.getElementById('skillsBox');
+					return isVertical;
+				};
+			}
+			// core.resize();
+			// 说明：我们这里不直接调用reLayout初始化，而是使用resize函数
+			// 一方面是因为resize中再调用reLayout并一同完成后续从初始化
+			// 另一方面是因为最开始isVertical为false，我们需要先通过clientWidth与totalWidth比较并决定isVertical（不然默认为false），如果写在这里结构就开始混乱了
+		},
+		"reSize": function () {
+			// 接下来开始调整大小并定义显示逻辑
+			// 基础常量，虽然不改，但写出来更直观，逻辑清晰
+			core.__SIZE__ = 13;
+			core.__PIXELS__ = core.__SIZE__ * 32;
+			core.__HALF_SIZE__ = Math.floor(core.__SIZE__ / 2);
+			core._WIDTH_ = core._HEIGHT_ = core.__SIZE__;
+			core._PX_ = core._PY_ = core.__PIXELS__;
+			core._HALF_WIDTH_ = core._HALF_HEIGHT_ = core.__HALF_SIZE__;
+			// 集中存放一些常量，方便之后微调
+			const CONTENTS = {
+				BORDER: 2, // 边距
+				GAP: 1, // grid布局中的gap
+				TOPBOX_HEIGHT: core.__PIXELS__ * 0.05,
+				GAMEVIEW_SIZE: core.__PIXELS__,
+				BAR_WIDTH: core.__PIXELS__ * 0.3,
+				// 如有需要，自定义左右边栏宽度
+				// LEFTBAR_WIDTH: core.__PIXELS__ * 0.3,
+				// RIGHTBAR_WIDTH: core.__PIXELS__ * 0.3, 
+				// 自定义各板块高度
+				STATUSBAR_HEIGHT: core.__PIXELS__ * 0.8,
+				TOOLBAR_HEIGHT: core.__PIXELS__ * 0.2,
+				EQUIPBAR_HEIGHT: core.__PIXELS__ * 0.25,
+				ITEMBAR_HEIGHT: core.__PIXELS__ * 0.5,
+				SKILLBAR_HEIGHT: core.__PIXELS__  * 0.25, // 之所以不用grid布局这些，是因为我需要根据core.__PIXELS__确定总宽高
+				// 自定义背景（我这里使用统一背景）：
+				UNIFY_BACKGROUND: "url(project/materials/ground.png) repeat",
+				// 缩放比
+				SCALES_LIST: [1, 1.25, 1.5, 2, 2.5],
+				// 其他……如有需要自行设置并调整
+			};
+			// 覆写resize
 			// 游戏窗口每次缩放都会执行一次该函数
-			const clientWidth = main.dom.body.clientWidth, clientHeight = main.dom.body.clientHeight;
-			const BORDER = CONTENTS.BORDER;
-			const BAR_WIDTH = CONTENTS.BAR_WIDTH;
-			const BAR_HEIGHT = CONTENTS.BAR_HEIGHT;
-			const MESSAGEBOX_HEIGHT = CONTENTS.MESSAGEBOX_HEIGHT;
-			const SCALES_LIST = CONTENTS.SCALES_LIST;
-			const HORIZONTAL_TOTALWIDTH = core.__PIXELS__ + 2 * BAR_WIDTH + 2 * BORDER;
-			const VERTICAL_TOTALWIDTH = core.__PIXELS__ + 2 * BORDER;
-			// 处理缩放
-			const horizontalMaxRatio = clientWidth / HORIZONTAL_TOTALWIDTH;
-			let scale;
-			if (clientWidth >= HORIZONTAL_TOTALWIDTH || (clientWidth > clientHeight && horizontalMaxRatio < 1)) {
-				// 横屏
-				core.domStyle.isVertical = false;
-				core.domStyle.availableScale = [];
-				SCALES_LIST.forEach(function (v) {
-					if (clientWidth >= v * HORIZONTAL_TOTALWIDTH && horizontalMaxRatio >= v) {
-							core.domStyle.availableScale.push(v);
-							scale = v
+			let preIsVertical;
+			control.prototype.resize = function () {
+				if (main.mode == 'editor') return;
+				const clientWidth = main.dom.body.clientWidth, clientHeight = main.dom.body.clientHeight;
+				const BORDER = CONTENTS.BORDER;
+				const BAR_WIDTH = CONTENTS.BAR_WIDTH;
+				const MESSAGEBOX_HEIGHT = CONTENTS.TOPBOX_HEIGHT;
+				const SCALES_LIST = CONTENTS.SCALES_LIST;
+				const HORIZONTAL_TOTALWIDTH = core.__PIXELS__ + 2 * BAR_WIDTH + 2 * BORDER;
+				const VERTICAL_TOTALWIDTH = core.__PIXELS__ + 2 * BORDER;
+				// 处理缩放
+				const horizontalMaxRatio = clientWidth / HORIZONTAL_TOTALWIDTH; 
+				let scale;
+				if (clientWidth >= HORIZONTAL_TOTALWIDTH || (clientWidth > clientHeight && horizontalMaxRatio < 1)) {
+					// 横屏
+					core.domStyle.isVertical = false;
+					core.domStyle.availableScale = [];
+					SCALES_LIST.forEach(function (v) {
+						if (clientWidth >= v * HORIZONTAL_TOTALWIDTH && horizontalMaxRatio >= v) {
+								core.domStyle.availableScale.push(v);
+								scale = v
+						}
+					}); 
+					if (core.domStyle.availableScale.indexOf(core.domStyle.scale) < 0) {
+							core.domStyle.scale = Math.min(1, horizontalMaxRatio);
 					}
-				}); 
-				if (core.domStyle.availableScale.indexOf(core.domStyle.scale) < 0) {
-						core.domStyle.scale = Math.min(1, horizontalMaxRatio);
 				}
-			}
-			else {
-				// 竖屏
-				core.domStyle.isVertical = true;
-				scale = Math.min(1, clientWidth / VERTICAL_TOTALWIDTH);
-			}
+				else {
+					// 竖屏
+					core.domStyle.isVertical = true;
+					scale = Math.min(1, clientWidth / VERTICAL_TOTALWIDTH);  // 垂直缩放最大为1
+				}
+				core.domStyle.scale = scale; // 这样就可以动态缩放了（scale横屏时就是availableScale中的最大值）
 
-			core.domStyle.scale = scale; // 这样就可以动态缩放了
-			core.domStyle.isVertical = (clientWidth > HORIZONTAL_TOTALWIDTH) ? false : true;
-			let totalWidth, totalHeight;
-			if (core.domStyle.isVertical) {
-				totalWidthScaled = (VERTICAL_TOTALWIDTH - 2 * BORDER) * core.domStyle.scale + 2 * BORDER; // BORDER不缩放是为了以便之后调整border
-				totalHeightScaled = (core.__PIXELS__ + 2 * BAR_HEIGHT + MESSAGEBOX_HEIGHT) * core.domStyle.scale + 4 * BORDER // messageBox两边不加边距
-			} else {
-				totalWidthScaled = (HORIZONTAL_TOTALWIDTH - 2 * BORDER) * core.domStyle.scale + 2 * BORDER;
-				totalHeightScaled = (core.__PIXELS__ + MESSAGEBOX_HEIGHT) * core.domStyle.scale;
-			}
-			// 用于绘制状态
-			const statusDisplayArr = this._shouldDisplayStatus(), count = statusDisplayArr.length;
-			// let statusCanvasRows = core.values.statusCanvasRowsOnMobile || 3;
-			// const col = statusCanvasRows;
-			const col = 3; // 垂直状态显示行数
-			const globalAttribute = core.status.globalAttribute || core.initStatus.globalAttribute;
-
-			const obj = {
+				core.domStyle.isVertical = (clientWidth > HORIZONTAL_TOTALWIDTH) ? false : true; // 上面定义了逻辑，现在判断横屏还是竖屏
+				let totalWidth, totalHeight;
+				if (core.domStyle.isVertical) {
+					totalWidthScaled = (VERTICAL_TOTALWIDTH - 2 * BORDER) * core.domStyle.scale;
+					totalHeightScaled = (core.__PIXELS__  + MESSAGEBOX_HEIGHT + 200) * core.domStyle.scale + 2 * BORDER; // 之后再改
+				} else {
+					totalWidthScaled = (HORIZONTAL_TOTALWIDTH - 2 * BORDER) * core.domStyle.scale + 2 * BORDER;
+					totalHeightScaled = (core.__PIXELS__ + MESSAGEBOX_HEIGHT) * core.domStyle.scale;
+				}
+				preIsVertical = core.reLayout(preIsVertical);
+				// 说明：我们不希望每缩放一次就执行一次reLayout，因此在reLayout中加入一行判断 if (isVertical == core.domStyle.isVertical) return isVertical;
+				// 逻辑为当上一次的core.domStyle.isVertical与这一次的相等时return，
+				// 为了实现这个逻辑，我们需要一个存放上一次core.domStyle.isVertical的变量，这个变量必须在resize之外，不然每次执行完resize就会释放掉，
+				// 第一次preIsVertical为undefined，执行并完成初始化使preIsVertical = core.domStyle.isVertical，
+				// 之后，如果core.domStyle.isVertical没有发生变化，二者相等，直接return
+				// 如果发生变化，执行reLayout并返回新的新的isVertical到preIsVertical，可在reLayout中取消注释进行调试
+				// 其实就是old -> new; if (old == new) return; else old = new
+				
+				const obj = {
 					clientWidth: clientWidth,
 					clientHeight: clientHeight,
 					BORDER: BORDER,
 					border: BORDER + 'px',
+					gap: CONTENTS.GAP,
 					barWidthScaled: BAR_WIDTH * core.domStyle.scale,
-					barHeightScaled: BAR_HEIGHT * core.domStyle.scale,
 					messageBoxHeightScaled: MESSAGEBOX_HEIGHT * core.domStyle.scale,
-					// ......
-					statusBarHorizontalHeightScaled: CONTENTS.STATUSBAR_HORIZONTAL_HEIGHT * core.domStyle.scale,
-					statusBarVerticalWidthScaled: CONTENTS.STATUSBAR_VERTICAL_WIDTH * core.domStyle.scale,
-					skillBarHorizontalHeightScaled: CONTENTS.SKILLBAR_HORIZONTAL_HEIGHT * core.domStyle.scale,
-					skillBarVerticalWidthScaled: CONTENTS.SKILLBAR_VERTICAL_WIDTH * core.domStyle.scale,
-					equipBarHorizontalHeightScaled: CONTENTS.EQUIPBAR_HORIZONTAL_HEIGHT * core.domStyle.scale,
-					equipBarVerticalWidthScaled: CONTENTS.EQUIPBAR_VERTICAL_WIDTH * core.domStyle.scale,
-					itemBarHorizontalHeightScaled: CONTENTS.ITEMBAR_HORIZONTAL_HEIGHT * core.domStyle.scale,
-					itemBarVerticalWidthScaled: CONTENTS.ITEMBAR_VERTICAL_WIDTH * core.domStyle.scale,
-					toolBarHorizontalHeightScaled: CONTENTS.TOOLBAR_HORIZONTAL_HEIGHT * core.domStyle.scale,
-					toolBarVerticalHeightScaled: CONTENTS.TOOLBAR_VERTICAL_HEIGHT * core.domStyle.scale,
-
-					globalBackGround: CONTENTS.GLOBAL_BACKGROUND,
+					// ...水平
+					statusBarHeightScaled: CONTENTS.STATUSBAR_HEIGHT * core.domStyle.scale,
+					toolBarHeightScaled: CONTENTS.TOOLBAR_HEIGHT * core.domStyle.scale,
+					equipBarHeightScaled: CONTENTS.EQUIPBAR_HEIGHT * core.domStyle.scale,
+					itemBarHeightScaled: CONTENTS.ITEMBAR_HEIGHT * core.domStyle.scale,
+					skillBarHeightScaled: CONTENTS.SKILLBAR_HEIGHT * core.domStyle.scale,
+					// ...垂直的后面再添
+					// ...总宽高
 					totalWidthScaled: totalWidthScaled,
 					totalHeightScaled: totalHeightScaled,
-					// 状态栏状态绘制需要
-					globalAttribute: globalAttribute,
-					statusDisplayArr: statusDisplayArr,
-					count: count,
-					col: col,
-					is15x15: false,
-					// statusBarHeightInVertical: core.domStyle.isVertical ? 32 * col * core.domStyle.scale + 2 * BORDER : 0,
-					// toolbarHeightInVertical: core.domStyle.isVertical ? 38 * core.domStyle.scale + 2 * BORDER : 0,
-					// extendToolbar: extendToolbar,
+					// ...其它
+					unifyBackGround: CONTENTS.UNIFY_BACKGROUND,
+					statusDisplayArr: this._shouldDisplayStatus(),
 					
-					// hideLeftStatusBar
-			};
-			this._doResize(obj);
-			this._resize_gameGroup(obj); // 所有覆写与新添的_resize_函数要在这里调用
-			this._resize_canvas(obj);
-			this._resize_messageBox(obj);
-			this._resize_statusBar(obj);
-			this._resize_skillBar(obj);
-			this._resize_equipBar(obj);
-			this._resize_itemBar(obj);
-			this._resize_toolBar(obj);
-			// this.setToolbarButton();
-			core.updateStatusBar();
-		}
+				};
+				// 所有覆写与新添的_resize_函数要在这里调用
+				this._doResize(obj);
+				this._resize_gameGroup(obj); 
+				this._resize_canvas(obj);
+				this._resize_messageBox(obj);
+				this._resize_statusBar(obj);
+				this._resize_skillBar(obj);
+				this._resize_equipBar(obj);
+				this._resize_itemBar(obj);
+				this._resize_toolBar(obj);
+				// 需要更新内容的函数的写在这里
+				core.updateStatusBar();
+			}
 		// 覆写gameGroup
 		control.prototype._resize_gameGroup = function (obj) {
 			const startBackground = core.domStyle.isVertical ? (main.styles.startVerticalBackground || main.styles.startBackground) : main.styles.startBackground;
@@ -2479,6 +2604,9 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					core.dom.hard.style.width = obj.BAR_WIDTH * core.domStyle.scale - 6 - 2 * toolsMarginLeft + "px";
 					if (!obj.is15x15) core.dom.hard.style.marginTop = 0;
 			}
+		}
+		control.prototype._resize_equips = function () {
+			let 
 		}
 	}
 }
