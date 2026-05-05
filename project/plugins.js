@@ -2046,22 +2046,26 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			// 我们希望这一步程序只执行一次，但又需要每次resize时判断core.domStyle.isVertical
 			// 因此我们需要把这段代码封装到一个函数而不是直接暴露，当初始化或者需要resize时判断core.domStyle.isVertical并调用该函数
 			// 关于return isVertical的作用后面讲
+			let layoutList = ['statusBar', 'toolBar'];
 			this.reLayout = function (isVertical) {
 				if (isVertical == core.domStyle.isVertical) return isVertical;
 				// console.log(isVertical);
 				isVertical = core.domStyle.isVertical;
 				// console.log(isVertical);
-				core.dom.statusBar.remove();
-				core.dom.toolBar.remove();
+				layoutList.forEach(id => {
+					if (['gameView', 'gameDraw'].includes(id)) return;
+					document.getElementById(id).remove();
+				});
+				// console.log(layoutList);
 				const gameGroup = core.dom.gameGroup;
 				if (isVertical) {
 					// console.log('test2');
-					const layoutList = ['statusBar', 'skillBar', 'messageBox', 'gameDraw', 'toolBar'];
+					layoutList = ['statusBar', 'skillBar', 'messageBox', 'gameDraw', 'toolBar'];
 					return isVertical
 					// 后面再写
 				} else {
 					// console.log('test1');
-					const layoutList = ['topBox', 'leftBar', 'gameView', 'rightBar'];
+					layoutList = ['topBox', 'leftBar', 'gameView', 'rightBar'];
 					const leftBarList = ['statusBar', 'toolBar'];
 					const rightBarList = ['equipBar', 'itemBar', 'skillBar']
 					layoutList.forEach(i => {
@@ -2072,7 +2076,8 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 						switch (i) {
 							case 'topBox':
 								const messageBox = document.getElementById(i);
-								core.dom[i] = messageBox;
+								messageBox.id = 'messageBox';
+								core.dom.messageBox = messageBox;
 								break;
 							case 'gameView':
 								document.getElementById(i).replaceWith(core.dom.gameDraw);
@@ -2185,7 +2190,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			// 另一方面是因为最开始isVertical为false，我们需要先通过clientWidth与totalWidth比较并决定isVertical（不然默认为false），如果写在这里结构就开始混乱了
 		},
 		"reSize": function () {
-			// 接下来开始调整大小并定义显示逻辑
+			// 接下来开始调整大小、位置与缩放
 			// 基础常量，虽然不改，但写出来更直观，逻辑清晰
 			core.__SIZE__ = 13;
 			core.__PIXELS__ = core.__SIZE__ * 32;
@@ -2197,9 +2202,10 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			const CONTENTS = {
 				BORDER: 2, // 边距
 				GAP: 1, // grid布局中的gap
+				// 我用不到这俩，但还是写出来，需要再说
 				TOPBOX_HEIGHT: core.__PIXELS__ * 0.05,
 				GAMEVIEW_SIZE: core.__PIXELS__,
-				BAR_WIDTH: core.__PIXELS__ * 0.3,
+				BAR_WIDTH: core.__PIXELS__ * 0.32,
 				// 如有需要，自定义左右边栏宽度
 				// LEFTBAR_WIDTH: core.__PIXELS__ * 0.3,
 				// RIGHTBAR_WIDTH: core.__PIXELS__ * 0.3, 
@@ -2212,7 +2218,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				// 自定义背景（我这里使用统一背景）：
 				UNIFY_BACKGROUND: "url(project/materials/ground.png) repeat",
 				// 缩放比
-				SCALES_LIST: [1, 1.25, 1.5, 2, 2.5],
+				SCALES_LIST: [1, 1.25, 1.5],
 				// 其他……如有需要自行设置并调整
 			};
 			// 覆写resize
@@ -2221,12 +2227,11 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			control.prototype.resize = function () {
 				if (main.mode == 'editor') return;
 				const clientWidth = main.dom.body.clientWidth, clientHeight = main.dom.body.clientHeight;
-				const BORDER = CONTENTS.BORDER;
 				const BAR_WIDTH = CONTENTS.BAR_WIDTH;
 				const MESSAGEBOX_HEIGHT = CONTENTS.TOPBOX_HEIGHT;
 				const SCALES_LIST = CONTENTS.SCALES_LIST;
-				const HORIZONTAL_TOTALWIDTH = core.__PIXELS__ + 2 * BAR_WIDTH + 2 * BORDER;
-				const VERTICAL_TOTALWIDTH = core.__PIXELS__ + 2 * BORDER;
+				const HORIZONTAL_TOTALWIDTH = core.__PIXELS__ + 2 * BAR_WIDTH ;
+				const VERTICAL_TOTALWIDTH = core.__PIXELS__ ;
 				// 处理缩放
 				const horizontalMaxRatio = clientWidth / HORIZONTAL_TOTALWIDTH; 
 				let scale;
@@ -2254,10 +2259,10 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				core.domStyle.isVertical = (clientWidth > HORIZONTAL_TOTALWIDTH) ? false : true; // 上面定义了逻辑，现在判断横屏还是竖屏
 				let totalWidth, totalHeight;
 				if (core.domStyle.isVertical) {
-					totalWidthScaled = (VERTICAL_TOTALWIDTH - 2 * BORDER) * core.domStyle.scale;
-					totalHeightScaled = (core.__PIXELS__  + MESSAGEBOX_HEIGHT + 200) * core.domStyle.scale + 2 * BORDER; // 之后再改
+					totalWidthScaled = VERTICAL_TOTALWIDTH * core.domStyle.scale;
+					totalHeightScaled = (core.__PIXELS__  + MESSAGEBOX_HEIGHT + 200) * core.domStyle.scale; // 之后再改
 				} else {
-					totalWidthScaled = (HORIZONTAL_TOTALWIDTH - 2 * BORDER) * core.domStyle.scale + 2 * BORDER;
+					totalWidthScaled = HORIZONTAL_TOTALWIDTH * core.domStyle.scale;
 					totalHeightScaled = (core.__PIXELS__ + MESSAGEBOX_HEIGHT) * core.domStyle.scale;
 				}
 				preIsVertical = core.reLayout(preIsVertical);
@@ -2272,9 +2277,6 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				const obj = {
 					clientWidth: clientWidth,
 					clientHeight: clientHeight,
-					BORDER: BORDER,
-					border: BORDER + 'px',
-					gap: CONTENTS.GAP,
 					barWidthScaled: BAR_WIDTH * core.domStyle.scale,
 					messageBoxHeightScaled: MESSAGEBOX_HEIGHT * core.domStyle.scale,
 					// ...水平
@@ -2292,7 +2294,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					statusDisplayArr: this._shouldDisplayStatus(),
 					
 				};
-				// 所有覆写与新添的_resize_函数要在这里调用
+				// 所有覆写与新添的_resize_函数要在这里调用，且把control.js中相关注册注释掉（或者把下列函数直接写进control.js中）
 				this._doResize(obj);
 				this._resize_gameGroup(obj); 
 				this._resize_canvas(obj);
@@ -2305,7 +2307,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				// 需要更新内容的函数的写在这里
 				core.updateStatusBar();
 			}
-		// 覆写gameGroup
+		// gameGroup
 		control.prototype._resize_gameGroup = function (obj) {
 			const startBackground = core.domStyle.isVertical ? (main.styles.startVerticalBackground || main.styles.startBackground) : main.styles.startBackground;
 			if (main.dom.startBackground.getAttribute('__src__') != startBackground) {
@@ -2319,10 +2321,12 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			gameGroup.style.top = (obj.clientHeight - obj.totalHeightScaled) / 2 + "px";
 			// floorMsgGroup
 			const floorMsgGroup = core.dom.floorMsgGroup;
-			floorMsgGroup.style = obj.globalAttribute.floorChangingStyle;
+			floorMsgGroup.style = "background-color: black; color: white";
 			floorMsgGroup.style.width = core.__PIXELS__ * core.domStyle.scale + "px";
 			floorMsgGroup.style.height = core.__PIXELS__ * core.domStyle.scale + "px";
 			floorMsgGroup.style.fontSize = 16 * core.domStyle.scale + "px";
+			floorMsgGroup.style.top = obj.messageBoxHeightScaled + 'px';
+			floorMsgGroup.style.left = obj.barWidthScaled + 'px'
 			// startPanel
 			core.dom.startPanel.style.fontSize = 16 * core.domStyle.scale + "px";
 			// musicBtn
@@ -2334,27 +2338,25 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					core.dom.musicBtn.style.bottom = (obj.clientHeight - obj.totalHeightScaled) / 2 - 27 + "px";
 			}
 		}
-		// 添加messageBox
+		// messageBox
 		control.prototype._resize_messageBox = function (obj) {
 				const messageBox = core.dom.messageBox;
 				if (core.domStyle.isVertical) {
-					messageBox.style.width = obj.totalWidthScaled + "px";
-					messageBox.style.height = obj.messageBoxHeightScaled * 0.4 + 'px';
-					messageBox.style.top = obj.barHeightScaled + 'px';
+					// messageBox.style.width = obj.totalWidthScaled + "px";
+					// messageBox.style.height = obj.messageBoxHeightScaled * 0.4 + 'px';
+					// messageBox.style.top = obj.barHeightScaled + 'px';
 				} else {
 					messageBox.style.width = obj.totalWidthScaled + "px";
 					messageBox.style.height = obj.messageBoxHeightScaled  + "px";
 					messageBox.style.top = 0
 				}
-				messageBox.style.borderLeft = messageBox.style.borderRight = obj.border;
 				messageBox.style.background = 'black';
 				messageBox.style.fontSize = 16 * core.domStyle.scale + "px";
 				messageBox.style.display = 'block';
 				messageBox.style.position = 'absolute';
 				// messageBox.style.zIndex = 200;
 		}
-	
-		// 覆写canvas（gameDraw）
+		// canvas（gameDraw）
 		control.prototype._resize_canvas = function (obj) {
 			const innerSize = (core.__PIXELS__ * core.domStyle.scale) + "px";
 			if (!core.isPlaying()) {
@@ -2375,14 +2377,13 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			core.dom.gameDraw.style.width = core.dom.gameDraw.style.height = innerSize;
 			
 			if (core.domStyle.isVertical) {
-				core.dom.gameDraw.style.top = (obj.barHeightScaled + obj.messageBoxHeightScaled) + 'px';
-				core.dom.gameDraw.style.left = obj.border;
+				// core.dom.gameDraw.style.top = (obj.barHeightScaled + obj.messageBoxHeightScaled) + 'px';
+				// core.dom.gameDraw.style.left = obj.border;
 			} else {
 				core.dom.gameDraw.style.top = '';
 				core.dom.gameDraw.style.bottom = 0;
-				core.dom.gameDraw.style.left = obj.barWidthScaled + obj.BORDER + 'px';
+				core.dom.gameDraw.style.left = obj.barWidthScaled + 'px';
 			}
-			core.dom.gameDraw.style.border = obj.border;
 			
 			// resize bigmap
 			core.bigmap.canvas.forEach(function (cn) {
@@ -2412,119 +2413,113 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			main.dom.next.style.width = main.dom.next.style.height = 5 * core.domStyle.scale + "px";
 			main.dom.next.style.borderBottomWidth = main.dom.next.style.borderRightWidth = 4 * core.domStyle.scale + "px";
 		}
+		// statusBar
 		control.prototype._resize_statusBar = function (obj) {
 			const statusBar = core.dom.statusBar;
 			if (core.domStyle.isVertical) {
-				statusBar.style.width = obj.statusBarVerticalWidthScaled + 'px';
-				statusBar.style.height = obj.barHeightScaled + 'px';
-				statusBar.style.left = obj.border;
-				statusBar.style.top = 0;
-				statusBar.style.background = obj.globalBackGround
+				// statusBar.style.width = obj.statusBarVerticalWidthScaled + 'px';
+				// statusBar.style.height = obj.barHeightScaled + 'px';
+				// statusBar.style.left = obj.border;
+				// statusBar.style.top = 0;
+				// statusBar.style.background = obj.globalBackGround
 			} else {
 				statusBar.style.width = obj.barWidthScaled + 'px';
-				statusBar.style.height = obj.statusBarHorizontalHeightScaled + 'px';
+				statusBar.style.height = obj.statusBarHeightScaled + 'px';
 				statusBar.style.top = obj.messageBoxHeightScaled + 'px';
 				statusBar.style.left = 0;
-				statusBar.style.background = obj.globalBackGround
+				statusBar.style.background = obj.unifyBackGround
 			}
 			statusBar.style.display = 'block';
 			statusBar.style.position = 'absolute';
-			
 		}
-		control.prototype._resize_skillBar = function (obj) {
-			const skillBar = core.dom.skillBar;
-			skillBar.style.border = obj.border;
-			if (core.domStyle.isVertical) {
-				skillBar.style.width = obj.skillBarVerticalWidthScaled + 'px';
-				skillBar.style.height = obj.barHeightScaled + 'px';
-				skillBar.style.right = obj.border;
-				skillBar.style.left = ''; // 凡是需要使用right与bottom的必须先清空left与top
-				skillBar.style.bottom = obj.toolBarVerticalHeightScaled + 'px';
-				skillBar.style.borderTop = skillBar.style.borderBottom = 0;
-				skillBar.style.background = obj.globalBackGround
-			} else {
-				skillBar.style.width = obj.barWidthScaled + 'px';
-				skillBar.style.height = obj.skillBarHorizontalHeightScaled + 'px';
-				skillBar.style.left = 0;
-				skillBar.style.bottom = 0;
-				skillBar.style.borderRight = 0;
-				skillBar.style.background = obj.globalBackGround
-			}
-			skillBar.style.display = 'block';
-			skillBar.style.position = 'absolute';
-			
-		}
-		control.prototype._resize_equipBar = function (obj) {
-			const equipBar = core.dom.equipBar;
-			equipBar.style.border = obj.border;
-			if (core.domStyle.isVertical) {
-				equipBar.style.width = obj.equipBarVerticalWidthScaled + 'px';
-				equipBar.style.height = obj.barHeightScaled + 'px';
-				equipBar.style.top = 0;
-				equipBar.style.right = obj.border;
-				equipBar.style.borderBottom = 0;
-				equipBar.style.background = obj.globalBackGround
-			} else {
-				equipBar.style.width = obj.barWidthScaled + 'px';
-				equipBar.style.height = obj.equipBarHorizontalHeightScaled + 'px';
-				equipBar.style.top = obj.messageBoxHeightScaled + 'px';
-				equipBar.style.right = 0;
-				equipBar.style.borderLeft = equipBar.style.borderBottom = 0;
-				equipBar.style.background = obj.globalBackGround
-			}
-			equipBar.style.display = 'block';
-			equipBar.style.position = 'absolute';
-			
-		}
-		control.prototype._resize_itemBar = function (obj) {
-			const itemBar = core.dom.itemBar;
-			if (core.domStyle.isVertical) {
-				itemBar.style.width = obj.itemBarVerticalWidthScaled + 'px';
-				itemBar.style.height = obj.barHeightScaled + 'px';
-				itemBar.style.bottom = obj.toolBarVerticalHeightScaled + 'px';
-				itemBar.style.top = '';
-				itemBar.style.left = obj.border;
-				itemBar.style.borderLeft = obj.border;
-				itemBar.style.background = obj.globalBackGround
-			} else {
-				itemBar.style.width = obj.barWidthScaled + 'px';
-				itemBar.style.height = obj.itemBarHorizontalHeightScaled + 'px';
-				itemBar.style.top = obj.messageBoxHeightScaled + obj.equipBarHorizontalHeightScaled + obj.BORDER + 'px';
-				itemBar.style.right = 0;
-				itemBar.style.left = '';
-				itemBar.style.borderTop = itemBar.style.borderRight = obj.border;
-				itemBar.style.background = obj.globalBackGround
-			}
-			itemBar.style.display = 'block';
-			itemBar.style.position = 'absolute';
-			
-		}
+		// toolBar
 		control.prototype._resize_toolBar = function (obj) {
 			const toolBar = core.dom.toolBar;
-			toolBar.style.border = obj.border;
 			if (core.domStyle.isVertical) {
-				toolBar.style.width = (obj.totalWidthScaled - 2 * obj.BORDER) + 'px';
-				toolBar.style.height = obj.toolBarVerticalHeightScaled + 'px';
-				toolBar.style.bottom = 0;
-				toolBar.style.top = '';
-				toolBar.style.left = obj.border;
-				toolBar.style.borderTop = 0;
-				toolBar.style.background = obj.globalBackGround
+				// toolBar.style.width = (obj.totalWidthScaled - 2 * obj.BORDER) + 'px';
+				// toolBar.style.height = obj.toolBarVerticalHeightScaled + 'px';
+				// toolBar.style.bottom = 0;
+				// toolBar.style.top = '';
+				// toolBar.style.left = obj.border;
+				// toolBar.style.borderTop = 0;
+				// toolBar.style.background = obj.globalBackGround
 			} else {
 				toolBar.style.width = obj.barWidthScaled + 'px';
-				toolBar.style.height = obj.toolBarHorizontalHeightScaled + 'px';
+				toolBar.style.height = obj.toolBarHeightScaled + 'px';
 				toolBar.style.bottom = 0;
 				toolBar.style.top = '';
-				toolBar.style.right = 0;
 				toolBar.style.left = '';
-				toolBar.style.borderLeft = 0;
-				toolBar.style.background = obj.globalBackGround
+				toolBar.style.background = obj.unifyBackGround
 			}
 			toolBar.style.display = 'block';
 			toolBar.style.position = 'absolute';
-			
 		}
-		// 现在区域布局ok了，但你发现你的鼠标按下时错位了对吧（其实把messageBox放下面可以避免，但我选择直面问题！）
+		// equipBar
+		control.prototype._resize_equipBar = function (obj) {
+			const equipBar = core.dom.equipBar;
+			if (core.domStyle.isVertical) {
+				// equipBar.style.width = obj.equipBarVerticalWidthScaled + 'px';
+				// equipBar.style.height = obj.barHeightScaled + 'px';
+				// equipBar.style.top = 0;
+				// equipBar.style.right = obj.border;
+				// equipBar.style.borderBottom = 0;
+				// equipBar.style.background = obj.globalBackGround
+			} else {
+				equipBar.style.width = obj.barWidthScaled + 'px';
+				equipBar.style.height = obj.equipBarHeightScaled + 'px';
+				equipBar.style.top = obj.messageBoxHeightScaled + 'px';
+				equipBar.style.right = 0;
+				equipBar.style.background = obj.unifyBackGround
+			}
+			equipBar.style.display = 'block';
+			equipBar.style.position = 'absolute';
+		}
+		// itemBar
+		control.prototype._resize_itemBar = function (obj) {
+			const itemBar = core.dom.itemBar;
+			if (core.domStyle.isVertical) {
+				// itemBar.style.width = obj.itemBarVerticalWidthScaled + 'px';
+				// itemBar.style.height = obj.barHeightScaled + 'px';
+				// itemBar.style.bottom = obj.toolBarVerticalHeightScaled + 'px';
+				// itemBar.style.top = '';
+				// itemBar.style.left = obj.border;
+				// itemBar.style.borderLeft = obj.border;
+				// itemBar.style.background = obj.globalBackGround
+			} else {
+				itemBar.style.width = obj.barWidthScaled + 'px';
+				itemBar.style.height = obj.itemBarHeightScaled + 'px';
+				itemBar.style.top = obj.messageBoxHeightScaled + obj.equipBarHeightScaled + 'px';
+				itemBar.style.right = 0;
+				itemBar.style.left = '';
+				itemBar.style.background = obj.unifyBackGround
+			}
+			itemBar.style.display = 'block';
+			itemBar.style.position = 'absolute';
+		}
+		// skillBar
+		control.prototype._resize_skillBar = function (obj) {
+			const skillBar = core.dom.skillBar;
+			if (core.domStyle.isVertical) {
+				// skillBar.style.width = obj.skillBarVerticalWidthScaled + 'px';
+				// skillBar.style.height = obj.barHeightScaled + 'px';
+				// skillBar.style.right = obj.border;
+				// skillBar.style.left = ''; 
+				// skillBar.style.bottom = obj.toolBarVerticalHeightScaled + 'px';
+				// skillBar.style.borderTop = skillBar.style.borderBottom = 0;
+				// skillBar.style.background = obj.globalBackGround
+			} else {
+				skillBar.style.width = obj.barWidthScaled + 'px';
+				skillBar.style.height = obj.skillBarHeightScaled + 'px';
+				skillBar.style.left = '';
+				skillBar.style.right = 0;
+				skillBar.style.top = '';
+				skillBar.style.bottom = 0;
+				skillBar.style.background = obj.unifyBackGround
+			}
+			skillBar.style.display = 'block';
+			skillBar.style.position = 'absolute';
+		}
+		// 现在区域布局ok了，但你发现你的鼠标按下时错位了对吧
 		// 先理解逻辑，从事件 e 开始：
 		// (e) -> (e.clientX, e.clientY) -> _getClickLoc() -> loc -> onclick() -> ondown()（换皮，目的是注册为事件函数，成为 actions 的一员）,
 		// 也就意味着现在有了该事件函数与该事件的参数 -> doRegisteredAction(action) 将该事件函数传入 doFunc() 中并转换后调用 apply(func, argum...)
@@ -2548,65 +2543,9 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				const loc = { 'x': Math.max(x - left, 0), 'y': Math.max(y - top, 0), 'size': size };
 				return loc;
 		}
-		control.prototype._resize_status = function (obj) {
-			let statusHeight;
-			if (core.domStyle.isVertical) {
-					statusHeight = 32 * core.domStyle.scale * 0.8;
-			} else {
-					statusHeight = (Math.floor(core.__SIZE__ * 0.7)) / obj.count * 32 * core.domStyle.scale * 0.8;
-			}
-			// status
-			for (let i = 0; i < core.dom.status.length; ++i) {
-					let id = core.dom.status[i].id, style = core.dom.status[i].style;
-					if (id.endsWith("Col")) id = id.substring(0, id.length - 3);
-					style.display = obj.statusDisplayArr.indexOf(id) < 0 ? 'none' : 'block'; // 判断显示哪些状态的div块儿，全塔属性处修改
-					style.margin = 3 * core.domStyle.scale + "px";
-					style.height = statusHeight + "px";
-					style.maxWidth = obj.BAR_WIDTH * core.domStyle.scale * (core.domStyle.isVertical ? 0.95 : 1)  + "px";
-					if (obj.is15x15 && !core.domStyle.isVertical)
-							style.marginLeft = 11 * core.domStyle.scale + "px";
-			}
-			// statusLabels, statusTexts
-			for (let i = 0; i < core.dom.statusLabels.length; ++i) {
-					core.dom.statusLabels[i].style.lineHeight = statusHeight + "px";
-					core.dom.statusLabels[i].style.marginLeft = 6 * core.domStyle.scale + "px";
-			}
-			for (let i = 0; i < core.dom.statusTexts.length; ++i) {
-					core.dom.statusTexts[i].style.color = core.arrayToRGBA(obj.globalAttribute.statusBarColor);
-			}
-			// keys
-			if (core.flags.statusBarItems.indexOf('enableGreenKey') >= 0) {
-					core.dom.keyCol.style.fontSize = '0.75em';
-					core.statusBar.greenKey.style.display = '';
-			} else {
-					core.dom.keyCol.style.fontSize = '';
-					core.statusBar.greenKey.style.display = 'none';
-			}
-		}
-		control.prototype._resize_tools = function (obj) {
-			let toolsHeight = 32 * core.domStyle.scale * (core.domStyle.isVertical && !obj.is15x15 ? 0.6 : 0.8);
-			let toolsMarginLeft; // 图标左边距
-			if (core.domStyle.isVertical)
-					toolsMarginLeft = (core.__HALF_SIZE__ - 3) * 3 * core.domStyle.scale;
-			else
-					toolsMarginLeft = (obj.BAR_WIDTH * core.domStyle.scale - toolsHeight * 4) / 5;
-			for (let i = 0; i < core.dom.tools.length; ++i) {
-					var style = core.dom.tools[i].style;
-					style.height = toolsHeight + "px";
-					style.marginLeft = toolsMarginLeft + "px";
-					style.marginTop = 2 * core.domStyle.scale + "px"
-			}
-			core.dom.hard.style.lineHeight = toolsHeight + "px";
-			if (core.domStyle.isVertical) {
-					core.dom.hard.style.width = "20px";
-			}
-			else {
-					core.dom.hard.style.width = obj.BAR_WIDTH * core.domStyle.scale - 6 - 2 * toolsMarginLeft + "px";
-					if (!obj.is15x15) core.dom.hard.style.marginTop = 0;
-			}
-		}
-		control.prototype._resize_equips = function () {
-			let 
-		}
+	},
+	"reDisplay": function () {
+		// 我们之前修改HTML重新布局，然后又调整了大小、位置与缩放，现在我们开始写显示逻辑
+		// 
 	}
 }

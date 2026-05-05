@@ -51,12 +51,12 @@ control.prototype._init = function () {
     this.registerReplayAction("ignoreInput", this._replayAction_ignoreInput);
     this.registerReplayAction("no", this._replayAction_no);
     // --- 注册系统的resize
-    this.registerResize("gameGroup", this._resize_gameGroup);
-    this.registerResize("canvas", this._resize_canvas);
-    this.registerResize("statusBar", this._resize_statusBar);
-    this.registerResize("status", this._resize_status);
-    this.registerResize("toolBar", this._resize_toolBar);
-    this.registerResize("tools", this._resize_tools);
+    // this.registerResize("gameGroup", this._resize_gameGroup);
+    // this.registerResize("canvas", this._resize_canvas);
+    // this.registerResize("statusBar", this._resize_statusBar);
+    // this.registerResize("status", this._resize_status);
+    // this.registerResize("toolBar", this._resize_toolBar);
+    // this.registerResize("tools", this._resize_tools);
 
 }
 
