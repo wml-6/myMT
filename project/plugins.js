@@ -2061,11 +2061,18 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				if (isVertical) {
 					// console.log('test2');
 					layoutList = ['statusBar', 'skillBar', 'messageBox', 'gameDraw', 'toolBar'];
+					layoutList.forEach(id => {
+						if (id == 'gameDraw') return;
+						const div = document.createElement('div');
+						div.id = id;
+						gameGroup.appendChild(div);
+						core.dom[id] = document.getElementById(id);
+					})
 					return isVertical
 					// 后面再写
 				} else {
 					// console.log('test1');
-					layoutList = ['topBox', 'leftBar', 'gameView', 'rightBar'];
+					layoutList = ['messageBox', 'leftBar', 'gameView', 'rightBar'];
 					const leftBarList = ['statusBar', 'toolBar'];
 					const rightBarList = ['equipBar', 'itemBar', 'skillBar']
 					layoutList.forEach(i => {
@@ -2074,10 +2081,9 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 						div.className = 'layout';
 						gameGroup.appendChild(div);
 						switch (i) {
-							case 'topBox':
+							case 'messageBox':
 								const messageBox = document.getElementById(i);
-								messageBox.id = 'messageBox';
-								core.dom.messageBox = messageBox;
+								core.dom[i] = messageBox;
 								break;
 							case 'gameView':
 								document.getElementById(i).replaceWith(core.dom.gameDraw);
@@ -2221,6 +2227,13 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				SCALES_LIST: [1, 1.25, 1.5],
 				// 其他……如有需要自行设置并调整
 			};
+			const VERTICAL_CONTENTS = {
+				UPBAR_HEIGHT: core.__PIXELS__ * 0.3,
+				DOWNBAR_HEIGHT: core.__PIXELS__ * 0.1,
+				MESSAGEBOX_HEIGHT: core.__PIXELS__ * 0.06,
+				STATUSBAR_WIDTH: core.__PIXELS__ * 0.8,
+				SKILLBAR_WIDTH: core.__PIXELS__ * 0.2,
+			};
 			// 覆写resize
 			// 游戏窗口每次缩放都会执行一次该函数
 			let preIsVertical;
@@ -2231,7 +2244,9 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				const MESSAGEBOX_HEIGHT = CONTENTS.TOPBOX_HEIGHT;
 				const SCALES_LIST = CONTENTS.SCALES_LIST;
 				const HORIZONTAL_TOTALWIDTH = core.__PIXELS__ + 2 * BAR_WIDTH ;
+				const HORIZONTAL_TOTALHEIGHT = core.__PIXELS__ + MESSAGEBOX_HEIGHT;
 				const VERTICAL_TOTALWIDTH = core.__PIXELS__ ;
+				const VERTICAL_TOTALHEIGHT = core.__PIXELS__  + VERTICAL_CONTENTS.MESSAGEBOX_HEIGHT + VERTICAL_CONTENTS.UPBAR_HEIGHT + VERTICAL_CONTENTS.DOWNBAR_HEIGHT
 				// 处理缩放
 				const horizontalMaxRatio = clientWidth / HORIZONTAL_TOTALWIDTH; 
 				let scale;
@@ -2260,10 +2275,10 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				let totalWidth, totalHeight;
 				if (core.domStyle.isVertical) {
 					totalWidthScaled = VERTICAL_TOTALWIDTH * core.domStyle.scale;
-					totalHeightScaled = (core.__PIXELS__  + MESSAGEBOX_HEIGHT + 200) * core.domStyle.scale; // 之后再改
+					totalHeightScaled = VERTICAL_TOTALHEIGHT * core.domStyle.scale;
 				} else {
 					totalWidthScaled = HORIZONTAL_TOTALWIDTH * core.domStyle.scale;
-					totalHeightScaled = (core.__PIXELS__ + MESSAGEBOX_HEIGHT) * core.domStyle.scale;
+					totalHeightScaled = HORIZONTAL_TOTALHEIGHT * core.domStyle.scale;
 				}
 				preIsVertical = core.reLayout(preIsVertical);
 				// 说明：我们不希望每缩放一次就执行一次reLayout，因此在reLayout中加入一行判断 if (isVertical == core.domStyle.isVertical) return isVertical;
@@ -2285,7 +2300,12 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					equipBarHeightScaled: CONTENTS.EQUIPBAR_HEIGHT * core.domStyle.scale,
 					itemBarHeightScaled: CONTENTS.ITEMBAR_HEIGHT * core.domStyle.scale,
 					skillBarHeightScaled: CONTENTS.SKILLBAR_HEIGHT * core.domStyle.scale,
-					// ...垂直的后面再添
+					// ...垂直
+					V_UP_HEIGHT: VERTICAL_CONTENTS.UPBAR_HEIGHT * core.domStyle.scale,
+					V_DOWN_HEIGHT: VERTICAL_CONTENTS.DOWNBAR_HEIGHT * core.domStyle.scale,
+					V_MESSAGE_HEIGHT: VERTICAL_CONTENTS.MESSAGEBOX_HEIGHT * core.domStyle.scale,
+					V_STATUS_WIDTH: VERTICAL_CONTENTS.STATUSBAR_WIDTH * core.domStyle.scale,
+					V_SKILL_WIDTH: VERTICAL_CONTENTS.SKILLBAR_WIDTH * core.domStyle.scale,
 					// ...总宽高
 					totalWidthScaled: totalWidthScaled,
 					totalHeightScaled: totalHeightScaled,
@@ -2325,8 +2345,13 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			floorMsgGroup.style.width = core.__PIXELS__ * core.domStyle.scale + "px";
 			floorMsgGroup.style.height = core.__PIXELS__ * core.domStyle.scale + "px";
 			floorMsgGroup.style.fontSize = 16 * core.domStyle.scale + "px";
-			floorMsgGroup.style.top = obj.messageBoxHeightScaled + 'px';
-			floorMsgGroup.style.left = obj.barWidthScaled + 'px'
+			if (core.domStyle.isVertical) {
+				floorMsgGroup.style.top = obj.V_UP_HEIGHT + obj.V_MESSAGE_HEIGHT+ 'px';
+				floorMsgGroup.style.left = 0;
+			} else {
+				floorMsgGroup.style.top = obj.messageBoxHeightScaled + 'px';
+				floorMsgGroup.style.left = obj.barWidthScaled + 'px';
+			}
 			// startPanel
 			core.dom.startPanel.style.fontSize = 16 * core.domStyle.scale + "px";
 			// musicBtn
@@ -2342,19 +2367,20 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		control.prototype._resize_messageBox = function (obj) {
 				const messageBox = core.dom.messageBox;
 				if (core.domStyle.isVertical) {
-					// messageBox.style.width = obj.totalWidthScaled + "px";
-					// messageBox.style.height = obj.messageBoxHeightScaled * 0.4 + 'px';
-					// messageBox.style.top = obj.barHeightScaled + 'px';
+					messageBox.style.width = obj.totalWidthScaled + "px";
+					messageBox.style.height = obj.V_MESSAGE_HEIGHT + 'px';
+					messageBox.style.top = obj.V_UP_HEIGHT + 'px';
+					messageBox.style.background = obj.unifyBackGround;
 				} else {
 					messageBox.style.width = obj.totalWidthScaled + "px";
 					messageBox.style.height = obj.messageBoxHeightScaled  + "px";
-					messageBox.style.top = 0
+					messageBox.style.top = 0;
+					messageBox.style.background = 'black';
 				}
-				messageBox.style.background = 'black';
 				messageBox.style.fontSize = 16 * core.domStyle.scale + "px";
 				messageBox.style.display = 'block';
 				messageBox.style.position = 'absolute';
-				// messageBox.style.zIndex = 200;
+				
 		}
 		// canvas（gameDraw）
 		control.prototype._resize_canvas = function (obj) {
@@ -2377,8 +2403,8 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			core.dom.gameDraw.style.width = core.dom.gameDraw.style.height = innerSize;
 			
 			if (core.domStyle.isVertical) {
-				// core.dom.gameDraw.style.top = (obj.barHeightScaled + obj.messageBoxHeightScaled) + 'px';
-				// core.dom.gameDraw.style.left = obj.border;
+				core.dom.gameDraw.style.top = (obj.V_UP_HEIGHT + obj.V_MESSAGE_HEIGHT) + 'px';
+				core.dom.gameDraw.style.left = 0;
 			} else {
 				core.dom.gameDraw.style.top = '';
 				core.dom.gameDraw.style.bottom = 0;
@@ -2417,16 +2443,14 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		control.prototype._resize_statusBar = function (obj) {
 			const statusBar = core.dom.statusBar;
 			if (core.domStyle.isVertical) {
-				// statusBar.style.width = obj.statusBarVerticalWidthScaled + 'px';
-				// statusBar.style.height = obj.barHeightScaled + 'px';
-				// statusBar.style.left = obj.border;
-				// statusBar.style.top = 0;
-				// statusBar.style.background = obj.globalBackGround
+				statusBar.style.width = obj.V_STATUS_WIDTH + 'px';
+				statusBar.style.height = obj.V_UP_HEIGHT + 'px';
+				statusBar.style.top = 0;
+				statusBar.style.background = obj.unifyBackGround
 			} else {
 				statusBar.style.width = obj.barWidthScaled + 'px';
 				statusBar.style.height = obj.statusBarHeightScaled + 'px';
 				statusBar.style.top = obj.messageBoxHeightScaled + 'px';
-				statusBar.style.left = 0;
 				statusBar.style.background = obj.unifyBackGround
 			}
 			statusBar.style.display = 'block';
@@ -2436,13 +2460,12 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		control.prototype._resize_toolBar = function (obj) {
 			const toolBar = core.dom.toolBar;
 			if (core.domStyle.isVertical) {
-				// toolBar.style.width = (obj.totalWidthScaled - 2 * obj.BORDER) + 'px';
-				// toolBar.style.height = obj.toolBarVerticalHeightScaled + 'px';
-				// toolBar.style.bottom = 0;
-				// toolBar.style.top = '';
-				// toolBar.style.left = obj.border;
-				// toolBar.style.borderTop = 0;
-				// toolBar.style.background = obj.globalBackGround
+				toolBar.style.width = obj.totalWidthScaled + 'px';
+				toolBar.style.height = obj.V_DOWN_HEIGHT + 'px';
+				toolBar.style.bottom = 0;
+				toolBar.style.top = '';
+				toolBar.style.left = 0;
+				toolBar.style.background = obj.unifyBackGround
 			} else {
 				toolBar.style.width = obj.barWidthScaled + 'px';
 				toolBar.style.height = obj.toolBarHeightScaled + 'px';
@@ -2458,12 +2481,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		control.prototype._resize_equipBar = function (obj) {
 			const equipBar = core.dom.equipBar;
 			if (core.domStyle.isVertical) {
-				// equipBar.style.width = obj.equipBarVerticalWidthScaled + 'px';
-				// equipBar.style.height = obj.barHeightScaled + 'px';
-				// equipBar.style.top = 0;
-				// equipBar.style.right = obj.border;
-				// equipBar.style.borderBottom = 0;
-				// equipBar.style.background = obj.globalBackGround
+				return;
 			} else {
 				equipBar.style.width = obj.barWidthScaled + 'px';
 				equipBar.style.height = obj.equipBarHeightScaled + 'px';
@@ -2478,13 +2496,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		control.prototype._resize_itemBar = function (obj) {
 			const itemBar = core.dom.itemBar;
 			if (core.domStyle.isVertical) {
-				// itemBar.style.width = obj.itemBarVerticalWidthScaled + 'px';
-				// itemBar.style.height = obj.barHeightScaled + 'px';
-				// itemBar.style.bottom = obj.toolBarVerticalHeightScaled + 'px';
-				// itemBar.style.top = '';
-				// itemBar.style.left = obj.border;
-				// itemBar.style.borderLeft = obj.border;
-				// itemBar.style.background = obj.globalBackGround
+				return;
 			} else {
 				itemBar.style.width = obj.barWidthScaled + 'px';
 				itemBar.style.height = obj.itemBarHeightScaled + 'px';
@@ -2500,13 +2512,12 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		control.prototype._resize_skillBar = function (obj) {
 			const skillBar = core.dom.skillBar;
 			if (core.domStyle.isVertical) {
-				// skillBar.style.width = obj.skillBarVerticalWidthScaled + 'px';
-				// skillBar.style.height = obj.barHeightScaled + 'px';
-				// skillBar.style.right = obj.border;
-				// skillBar.style.left = ''; 
-				// skillBar.style.bottom = obj.toolBarVerticalHeightScaled + 'px';
-				// skillBar.style.borderTop = skillBar.style.borderBottom = 0;
-				// skillBar.style.background = obj.globalBackGround
+				skillBar.style.width = obj.V_SKILL_WIDTH + 'px';
+				skillBar.style.height = obj.V_UP_HEIGHT + 'px';
+				skillBar.style.right = 0;
+				skillBar.style.left = ''; 
+				skillBar.style.top = 0;
+				skillBar.style.background = obj.unifyBackGround
 			} else {
 				skillBar.style.width = obj.barWidthScaled + 'px';
 				skillBar.style.height = obj.skillBarHeightScaled + 'px';
