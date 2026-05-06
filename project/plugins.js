@@ -2120,6 +2120,10 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 						div.className = 'status';
 						div.id = id;
 						if (id == 'buffs') {
+							Object.assign(div.style, {
+								display: 'grid',
+								gridTemplateColumns: 'repeat(3, 1fr)'
+							});
 							for (i = 0; i < 3; i++) {
 								const innerDiv = document.createElement('div');
 								innerDiv.className = 'buffsBox';
@@ -2128,6 +2132,10 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 							};
 							core.dom.buffsBox = document.getElementsByClassName('buffsBox');
 						} else if (id == 'debuffs') {
+							Object.assign(div.style, {
+								display: 'grid',
+								gridTemplateColumns: 'repeat(3, 1fr)'
+							});
 							for (i = 0; i < 3; i++) {
 								const innerDiv = document.createElement('div');
 								innerDiv.className = 'debuffsBox';
@@ -2143,10 +2151,10 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 							});
 							for (i = 0; i < keyList.length * 2; i++) {
 								if (i < keyList.length) {
-									const span = document.createElement('span');
-									span.className = 'keyKinds';
-									span.id = keyList[i];
-									div.appendChild(span); 
+									const label = document.createElement('label');
+									label.className = 'keyKinds';
+									label.id = keyList[i];
+									div.appendChild(label); 
 								} else { // 钥匙icon
 									const img = document.createElement('img');
 									img.className = 'keyIcons';
@@ -2301,6 +2309,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				SCALES_LIST: [1, 1.25, 1.5],
 				// 其他……如有需要自行设置并调整
 			};
+			// 竖屏
 			const VERTICAL_CONTENTS = {
 				UPBAR_HEIGHT: core.__PIXELS__ * 0.3,
 				DOWNBAR_HEIGHT: core.__PIXELS__ * 0.1,
@@ -2341,9 +2350,9 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				else {
 					// 竖屏
 					core.domStyle.isVertical = true;
-					scale = Math.min(1, clientWidth / VERTICAL_TOTALWIDTH);  // 垂直缩放最大为1
+					scale = Math.min(1, clientWidth / VERTICAL_TOTALWIDTH);  // 竖屏缩放最大为1
 				}
-				core.domStyle.scale = scale; // 这样就可以动态缩放了（scale横屏时就是availableScale中的最大值）
+				core.domStyle.scale = scale; // 这样就可以动态缩放了（之前只能缩不能放）
 
 				core.domStyle.isVertical = (clientWidth > HORIZONTAL_TOTALWIDTH) ? false : true; // 上面定义了逻辑，现在判断横屏还是竖屏
 				let totalWidth, totalHeight;
@@ -2402,6 +2411,11 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				this._resize_equipBar(obj);
 				this._resize_itemBar(obj);
 				this._resize_toolBar(obj);
+				this._resize_status(obj);
+				this._resize_tools(obj);
+				this._resize_equips(obj);
+				this._resize_items(obj);
+				this._resize_skills(obj);
 				// 需要更新内容的函数的写在这里
 				core.updateStatusBar();
 			}
@@ -2632,19 +2646,97 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				const loc = { 'x': Math.max(x - left, 0), 'y': Math.max(y - top, 0), 'size': size };
 				return loc;
 		};
-		// status（只调整大小、位置、显示条件以及显示部分内容，具体显示逻辑在之后实现）
+		// status
 		control.prototype._resize_status = function (obj) {
+			const statusList = core.data.statuses.kinds;
 			let statusHeight = Math.floor(obj.statusBarSize) / obj.rows * 32 * core.domStyle.scale * 0.8;
-			for (i = 0; i < core.dom.status.length; i++) {
-				let id = core.dom.status[i], style = core.dom.status[i].style;
-				style.maxWidth = obj.barWidthScaled * 0.9 + 'px'
-				style.height = (id == 'key') ? 2 * statusHeight : statusHeight;
-				style.display = obj.statusDisplayArr.indexOf(id) < 0 ? 'none' : 'block';
+			// console.log(obj.statusDisplayArr);
+			statusList.forEach(id => {
+				let div = document.getElementById(id);
+				div.style.maxWidth = obj.barWidthScaled * 0.9 + 'px';
+				div.style.height = statusHeight + 'px';
+				// style.display = 'block';
+				div.style.display = obj.statusDisplayArr.indexOf(id) < 0 ? 'none' : 'block';
+				if (id == 'buffs') {
+					let buffsBox = core.dom.buffsBox;
+					for (i = 0; i < buffsBox.length; i++) {
+						let innerStyle = buffsBox[i].style;
+						innerStyle.margin = 0.1 * statusHeight + 'px';
+					}
+				} else if (id == 'debuffs') {
+					let debuffsBox = core.dom.debuffsBox;
+					for (i = 0; i < debuffsBox.length; i++) {
+						let innerStyle = debuffsBox[i].style;
+						innerStyle.margin = 0.1 * statusHeight + 'px';
+					}
+				} else if (id == 'keys') {
+					div.style.height = 2 * statusHeight + 'px';
+					let keyKinds = core.dom.keyKinds;
+					for (i = 0; i < keyKinds.length; i++) {
+						let labelStyle = keyKinds[i].style;
+						labelStyle.margin = 0.1 * statusHeight + 'px';
+						labelStyle.color = 'white';
+						labelStyle.fontSize = '0.75em'
+					}
+				} else {
+					for (i = 0; i < 2; i++) {
+						let img = document.getElementById(`img-${div.id}`),
+						label = document.getElementById(`label-${div.id}`);
+						label.style.height = 0.8 * statusHeight + 'px';
+					}
+				}
+			})
+		};
+		// 需要显示的状态
+		control.prototype._shouldDisplayStatus = function (id) {
+			if (id == null) {
+					let toDraw = [], status = core.dom.status;
+					for (i = 0; i < status.length; ++i) {
+							let dom = core.dom.status[i], id = dom.id;
+							if (!this._shouldDisplayStatus(id)) continue;
+							toDraw.push(id);
+					}
+					return toDraw;
 			}
-		}
+			let obj = {};
+			core.flags.statusBarItems.forEach(function (v) { obj[v] = true; })
+			switch (id) {
+					case 'floor': return obj.enableFloor;
+					case 'name': return obj.enableName;
+					case 'lv': return obj.enableLv;
+					case 'hp': return obj.enableHP;
+					case 'hpmax': return obj.enableHPMax;
+					case 'mana': return obj.enableMana;
+					case 'atk': return obj.enableAtk;
+					case 'def': return obj.enableDef;
+					case 'mdef': return obj.enableMDef;
+					case 'money': return obj.enableMoney;
+					case 'exp': return obj.enableExp && !obj.levelUpLeftMode;
+					case 'up': return obj.enableLevelUp;
+					case 'skill': return obj.enableSkill;
+					case 'key': return obj.enableKeys;
+					case 'pzf': return obj.enablePZF;
+					case 'debuff': return obj.enableDebuff;
+					default: return true;
+			}
+		};
+		control.prototype._resize_tools = function (obj) {
+			let toolsHeight = obj.toolBarHeightScaled * 0.5 * 0.8;
+			for (i = 0; i < core.dom.tools.length; ++i) {
+					let style = core.dom.tools[i].style;
+					style.height = toolsHeight + "px";
+					style.marginTop = 3 * core.domStyle.scale + "px"
+			}
+		};
+		control.prototype._resize_equips = function(obj) {
+			let equipsHeight = obj.equipBarHeightScaled * 0.5 * 0.8;
+			for (i = 0; i < core.dom.equipTexts.length; ++i) {
+					let style = core.dom.equipTexts[i].style;
+					style.height = equipsHeight + "px";
+					style.marginTop = 3 * core.domStyle.scale + "px"
+			}
+		};
+		control.prototype._resize_items = function(obj) {};
+		control.prototype._resize_skills = function(obj) {};
 	},
-	"reDisplay": function () {
-		// 我们之前修改HTML重新布局，然后又调整了大小、位置与缩放，现在我们开始写显示逻辑
-		// 
-	}
 }
