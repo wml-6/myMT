@@ -716,5 +716,20 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 		"disableShopOnDamage": true,
 		"blurFg": false,
 		"hideLeftStatusBar": false
+	},
+	"statuses": {
+		"kinds": ['floor', 'name', 'lv', 'hpmax', 'hp', 'mana', 'atk', 'def', 'mdef', 'money', 'exp', 'buffs', 'debuffs', 'keys'],
+		"buffs": [],
+		"debuffs": [],
+		"keys": ['redKey', 'blueKey', 'yellowKey'],
+	},
+	"tools": {
+		"kinds": [
+			'changeToButton', 'keyBoard', 'quickLoad', 'quickShop', 'extraFunc', 'save', 'load', 'settings',
+			'changeToSetting', 'btn1', 'btn2', 'btn3', 'btn4', 'btn5', 'btn6', 'btn7'
+		],
+	},
+	"skills": {
+		"kinds": []
 	}
 }

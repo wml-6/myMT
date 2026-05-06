@@ -2052,6 +2052,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				// console.log(isVertical);
 				isVertical = core.domStyle.isVertical;
 				// console.log(isVertical);
+				// 每次重新布局先清除原来布局
 				layoutList.forEach(id => {
 					if (['gameView', 'gameDraw'].includes(id)) return;
 					document.getElementById(id).remove();
@@ -2072,13 +2073,13 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					// 后面再写
 				} else {
 					// console.log('test1');
+					// 整体布局
 					layoutList = ['messageBox', 'leftBar', 'gameView', 'rightBar'];
 					const leftBarList = ['statusBar', 'toolBar'];
 					const rightBarList = ['equipBar', 'itemBar', 'skillBar']
 					layoutList.forEach(i => {
 						const div = document.createElement('div');
 						div.id = i;
-						div.className = 'layout';
 						gameGroup.appendChild(div);
 						switch (i) {
 							case 'messageBox':
@@ -2108,40 +2109,89 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					});
 					////// statusBar //////
 					const statusBar = core.dom.statusBar;
-					const statusList = ['floor', 'name', 'lv', 'hpmax', 'hp', 'mana', 'atk', 'def', 'mdef', 'money', 'exp', 'up', 'skill', 'key', 'pzf', 'debuff'];
+					// const statusList = ['floor', 'name', 'lv', 'hpmax', 'hp', 'mana', 'atk', 'def', 'mdef', 'money', 'exp', 'buffs', 'debuffs', 'keys'];
+					// 原来是直接写的statusList，但这样写就意味着statusList只在该函数中调用，事实上我后面还可能用到，而且这么写似乎有的笨重
+					// 所以，我打算写进project/data.js中，但如何调用呢？那就需要在libs/data.js中注册
+					// 之后如果需要修改editor，也可以直接调用，后续增删改操作也更方便，这种把数据解耦出来很符合封装思维
+					const statusList = core.data.statuses.kinds;
+					const keyList = core.data.statuses.keys;
 					statusList.forEach(id => {
 						const div = document.createElement('div');
 						div.className = 'status';
 						div.id = id;
+						if (id == 'buffs') {
+							for (i = 0; i < 3; i++) {
+								const innerDiv = document.createElement('div');
+								innerDiv.className = 'buffsBox';
+								innerDiv.id = `buff${i+1}`;
+								div.appendChild(innerDiv);
+							};
+							core.dom.buffsBox = document.getElementsByClassName('buffsBox');
+						} else if (id == 'debuffs') {
+							for (i = 0; i < 3; i++) {
+								const innerDiv = document.createElement('div');
+								innerDiv.className = 'debuffsBox';
+								innerDiv.id = `debuff${i+1}`;
+								div.appendChild(innerDiv);
+							};
+							core.dom.debuffsBox = document.getElementsByClassName('debuffsBox');
+						} else if (id == 'keys') {
+							Object.assign(div.style, {
+								display: 'grid',
+								gridTemplateColumns: '1fr 1fr 1fr',
+								gridTemplateRows: '1fr 1fr',
+							});
+							for (i = 0; i < keyList.length * 2; i++) {
+								if (i < keyList.length) {
+									const span = document.createElement('span');
+									span.className = 'keyKinds';
+									span.id = keyList[i];
+									div.appendChild(span); 
+								} else { // 钥匙icon
+									const img = document.createElement('img');
+									img.className = 'keyIcons';
+									img.id = `img-${keyList[i]}`;
+									div.appendChild(img);
+								};
+								core.dom.keyKinds = document.getElementsByClassName('keyKinds');
+								core.dom.keyIcons = document.getElementsByClassName('keyIcons');
+							}
+						} else {
+							Object.assign(div.style, {
+								display: 'grid',
+								gridTemplateColumns: '1fr 2fr',
+							});
+							for (i = 0; i < 2; i++) {
+								if (i == 0) {
+									const img = document.createElement('img');
+									img.id = `img-${div.id}`;
+									div.appendChild(img);
+								} else {
+									const label = document.createElement('label');
+									label.id = `label-${div.id}`;
+									div.appendChild(label);
+								}
+							}
+						}
 						statusBar.appendChild(div);
 					});
 					core.dom.status = document.getElementsByClassName('status');
 					////// toolBar //////
-					// 原HTML是直接插入<img>，我使用grid布局创建2×4的<div>，并将每个<img>添加到<div>中，之后需要修改图标替换<img>而不修改原有布局，如有需要则调整grid布局
-					// 另外，我将怪物手册、楼传等需要获取的归到之后的itemBar里，toolBox（背包）外显为equipBar与itemBar
+					// 我将怪物手册、楼传等需要获取的归到之后的itemBar里，toolBox（背包）外显为equipBar与itemBar
 					const toolBar = core.dom.toolBar;
 					Object.assign(toolBar.style, {
 						display: 'grid',
 						gridTemplateRows: '1fr 1fr',
 						gridTemplateColumns: 'repeat(4, 1fr)',
 					});
-					const toolsList = [
-						'changeToBottom', 'keyBoard', 'quickLoad', 'quickShop', 'extraFunc', 'save', 'load', 'settings',
-						'changeToSetting', 'btn1', 'btn2', 'btn3', 'btn4', 'btn5', 'btn6', 'btn7'
-					];
+					const toolsList = core.data.tools.kinds;
 					toolsList.forEach(id => {
 						const img = document.createElement('img');
 						img.id = id;
-						img.className = 'tool';
+						img.className = 'tools';
+						toolBar.appendChild(img);
 					});
-					core.dom.tools = document.getElementsByClassName('tool');
-					for (i = 0; i < toolsList.length / 2; i++) {
-						const div = document.createElement('div');
-						div.id = `tool_${i}`; // tool_1 ~ tool_8，这里是反引号
-						div.className = 'toolBox';
-						toolBar.appendChild(div);
-					};
-					core.dom.toolBoxes = document.getElementsByClassName('toolBox');
+					core.dom.tools = document.getElementsByClassName('tools');
 					////// equipBar //////
 					const equipBar = core.dom.equipBar;
 					Object.assign(equipBar.style, {
@@ -2149,12 +2199,22 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 						gridTemplateColumns: '2fr 1fr',
 						gridTemplateRows: '1fr 1fr',
 					});
-					const equipList = ['weaponText', 'weaponIcon', 'shieldText', 'shield']
+					const equipList = ['weaponText', 'weaponIcon', 'shieldText', 'shieldIcon']
 					equipList.forEach(id => {
-						const div = document.createElement('div');
-						div.id = id;
-						equipBar.appendChild(div);
+						if (['weaponIcon', 'shielIcon'].includes(id)) {
+							const img = document.createElement('img');
+							img.className = 'equipIcons';
+							img.id = id;
+							equipBar.appendChild(img);
+						} else {
+							const label = document.createElement('label');
+							label.className = 'equipTexts';
+							label.id = id;
+							equipBar.appendChild(label);
+						};
 					});
+					core.dom.equipIcons = document.getElementsByClassName('equipIcons');
+					core.dom.equipTexts = document.getElementsByClassName('equipTexts');
 					////// itemBar //////
 					const itemBar = core.dom.itemBar;
 					const cols = 3, rows = 5;
@@ -2165,35 +2225,49 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					});
 					for (i = 0; i < cols * rows; i++) {
 						const div = document.createElement('div');
-						div.className = 'item';
+						div.className = 'itemsBox';
 						itemBar.appendChild(div);
 					};
-					core.dom.items = document.getElementsByClassName('item');
+					core.dom.itemsBox = document.getElementsByClassName('itemsBox');
 					////// skillBar //////
 					const skillBar = core.dom.skillBar;
 					Object.assign(skillBar.style, {
 						display: 'grid',
-						gridTemplateColumns: '2fr 1fr',
+						gridTemplateColumns: '1fr 1fr',
 						gridTemplateRows: '1fr 1fr',
 					});
-					const skillList = ['skill_1', 'passiveSkill', 'skill_2', 'skillsBox'];
-					skillList.forEach(id => {
+					for (i = 0; i < 4; i++) {
 						const div = document.createElement('div');
-						div.id = id;
-						if (id != 'skillsBox') {
-							div.className = 'skill'
-						};
+						if (i < 3) {
+							Object.assign(div.style, {
+								display: 'grid',
+								gridTemplateColumns: '1fr 2fr',
+							});
+							for (j = 0; j < 2; j++) {
+								if (j == 0) {
+									const img = document.createElement('img');
+									img.className = 'skillIcons';
+									img.id = `img-skill_${i + 1}`;
+									div.appendChild(img);
+								} else {
+									const label = document.createElement('label');
+									label.className = 'skillLabels';
+									label.id = `label-skill${i + 1}`;
+									div.appendChild(label);
+								}
+							}
+							core.dom.skillIcons = document.getElementsByClassName('skillIcons');
+							core.dom.skillLabels = document.getElementsByClassName('skillLabels');
+						} else {
+							const img = document.createElement('img');
+							img.id = 'skillShop';
+							core.dom.skillShop = document.getElementById('skillShop');
+						}
 						skillBar.appendChild(div);
-					})
-					core.dom.skills = document.getElementsByClassName('skill');
-					core.dom.skillsBox = document.getElementById('skillsBox');
+					};
 					return isVertical;
 				};
 			}
-			// core.resize();
-			// 说明：我们这里不直接调用reLayout初始化，而是使用resize函数
-			// 一方面是因为resize中再调用reLayout并一同完成后续从初始化
-			// 另一方面是因为最开始isVertical为false，我们需要先通过clientWidth与totalWidth比较并决定isVertical（不然默认为false），如果写在这里结构就开始混乱了
 		},
 		"reSize": function () {
 			// 接下来开始调整大小、位置与缩放
@@ -2288,7 +2362,9 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				// 之后，如果core.domStyle.isVertical没有发生变化，二者相等，直接return
 				// 如果发生变化，执行reLayout并返回新的新的isVertical到preIsVertical，可在reLayout中取消注释进行调试
 				// 其实就是old -> new; if (old == new) return; else old = new
-				
+
+				let statusDisplayArr = this._shouldDisplayStatus(), rows = statusDisplayArr.length; // 判断状态栏显示数量
+
 				const obj = {
 					clientWidth: clientWidth,
 					clientHeight: clientHeight,
@@ -2311,7 +2387,9 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					totalHeightScaled: totalHeightScaled,
 					// ...其它
 					unifyBackGround: CONTENTS.UNIFY_BACKGROUND,
-					statusDisplayArr: this._shouldDisplayStatus(),
+					statusDisplayArr: statusDisplayArr,
+					rows: rows,
+					statusBarSize: CONTENTS.STATUSBAR_HEIGHT / 32
 					
 				};
 				// 所有覆写与新添的_resize_函数要在这里调用，且把control.js中相关注册注释掉（或者把下列函数直接写进control.js中）
@@ -2553,6 +2631,16 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				const top = core.dom.gameGroup.offsetTop + reLoc.y;
 				const loc = { 'x': Math.max(x - left, 0), 'y': Math.max(y - top, 0), 'size': size };
 				return loc;
+		};
+		// status（只调整大小、位置、显示条件以及显示部分内容，具体显示逻辑在之后实现）
+		control.prototype._resize_status = function (obj) {
+			let statusHeight = Math.floor(obj.statusBarSize) / obj.rows * 32 * core.domStyle.scale * 0.8;
+			for (i = 0; i < core.dom.status.length; i++) {
+				let id = core.dom.status[i], style = core.dom.status[i].style;
+				style.maxWidth = obj.barWidthScaled * 0.9 + 'px'
+				style.height = (id == 'key') ? 2 * statusHeight : statusHeight;
+				style.display = obj.statusDisplayArr.indexOf(id) < 0 ? 'none' : 'block';
+			}
 		}
 	},
 	"reDisplay": function () {
