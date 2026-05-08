@@ -2,17 +2,15 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 {
 	"main": {
 		"floorIds": [
-			"sample0",
-			"sample1",
-			"sample2",
-			"MT0"
+			"MT0",
+			"MT1"
 		],
 		"floorPartitions": [],
 		"images": [
 			"bear.png",
 			"bg.jpg",
+			"brave.png",
 			"dragon.png",
-			"hero.png",
 			"winskin.png"
 		],
 		"tilesets": [
@@ -23,9 +21,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"sword",
 			"zone"
 		],
-		"bgms": [
-			"bgm.mp3"
-		],
+		"bgms": [],
 		"sounds": [
 			"attack.mp3",
 			"bomb.mp3",
@@ -163,16 +159,16 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 		]
 	},
 	"firstData": {
-		"title": "魔塔样板",
-		"name": "temp",
-		"version": "Ver 2.10.0",
-		"floorId": "sample0",
+		"title": "我的魔塔",
+		"name": "myMT",
+		"version": "Ver 1.0",
+		"floorId": "MT1",
 		"hero": {
-			"image": "hero.png",
+			"image": "brave.png",
 			"animate": false,
-			"name": "阳光",
+			"name": "king",
 			"lv": 1,
-			"hpmax": 9999,
+			"hpmax": -1,
 			"hp": 1000,
 			"manamax": -1,
 			"mana": 0,
@@ -190,7 +186,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"loc": {
 				"direction": "up",
 				"x": 6,
-				"y": 10
+				"y": 11
 			},
 			"flags": {},
 			"followers": [],
@@ -548,14 +544,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 				"text": "状态栏默认处于隐藏状态；可以使用“显示状态栏”事件进行显示。"
 			}
 		],
-		"startText": [
-			{
-				"type": "comment",
-				"text": "初始剧情"
-			},
-			"Hi，欢迎来到 HTML5 魔塔样板！\n\n本样板由艾之葵制作，可以让你在不会写任何代码\n的情况下也能做出属于自己的H5魔塔！",
-			"这里游戏开始时的剧情。\n\n你可以在这里写上自己的内容。\n赶快来试一试吧！"
-		],
+		"startText": null,
 		"shops": [
 			{
 				"id": "shop1",
@@ -749,7 +738,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"enableKeys"
 		],
 		"autoScale": true,
-		"extendToolbar": true,
+		"extendToolbar": false,
 		"flyNearStair": true,
 		"flyRecordPosition": false,
 		"itemFirstText": false,
