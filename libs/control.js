@@ -51,13 +51,12 @@ control.prototype._init = function () {
     this.registerReplayAction("ignoreInput", this._replayAction_ignoreInput);
     this.registerReplayAction("no", this._replayAction_no);
     // --- 注册系统的resize
-    // this.registerResize("gameGroup", this._resize_gameGroup);
-    // this.registerResize("canvas", this._resize_canvas);
-    // this.registerResize("statusBar", this._resize_statusBar);
-    // this.registerResize("status", this._resize_status);
-    // this.registerResize("toolBar", this._resize_toolBar);
-    // this.registerResize("tools", this._resize_tools);
-
+    this.registerResize("gameGroup", this._resize_gameGroup);
+    this.registerResize("canvas", this._resize_canvas);
+    this.registerResize("statusBar", this._resize_statusBar);
+    this.registerResize("status", this._resize_status);
+    this.registerResize("toolBar", this._resize_toolBar);
+    this.registerResize("tools", this._resize_tools);
 }
 
 // ------ requestAnimationFrame 相关 ------ //
@@ -3300,6 +3299,7 @@ control.prototype.resize = function () {
         hideLeftStatusBar = false;
         BAR_WIDTH = Math.round(core._PX_ * 0.3);
     }
+
     var statusDisplayArr = this._shouldDisplayStatus(), count = statusDisplayArr.length;
     var statusCanvas = core.flags.statusCanvas, statusCanvasRows = core.values.statusCanvasRowsOnMobile || 3;
     var col = statusCanvas ? statusCanvasRows : Math.ceil(count / 3);
@@ -3440,7 +3440,7 @@ control.prototype._resize_statusBar = function (obj) {
     else {
         statusBar.style.width = (obj.BAR_WIDTH * core.domStyle.scale + obj.BORDER) + "px";
         statusBar.style.height = obj.outerHeight + (obj.extendToolbar ? obj.TOOLBAR_HEIGHT * core.domStyle.scale + obj.BORDER : 0) + "px";
-        statusBar.style.background = obj.globalAttribute.statusleftbackground;
+        statusBar.style.background = obj.globalAttribute.globalBackground;
         // --- 计算文字大小
         if (obj.hideLeftStatusBar) {
             statusBar.style.fontSize = 16 * core.domStyle.scale + "px";
@@ -3522,6 +3522,7 @@ control.prototype._resize_toolBar = function (obj) {
             toolBar.style.height = obj.TOOLBAR_HEIGHT * core.domStyle.scale + obj.BORDER + "px";
             toolBar.style.background = obj.globalAttribute.toolsBackground;
         } else {
+            toolBar.style.left = 0;
             toolBar.style.right = "";
             toolBar.style.width = obj.BAR_WIDTH * core.domStyle.scale + obj.BORDER + "px";
             toolBar.style.top = 0.75 * obj.outerHeight + "px";

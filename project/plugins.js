@@ -1,12 +1,12 @@
-var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 = 
+///<reference path='../runtime.d.ts'/>
+var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 {
-    "init": function () {
+	"init": function () {
 		this._afterLoadResources = function () {
 			// 本函数将在所有资源加载完毕后，游戏开启前被执行
-			// core.ui.newInterface.init()
 		}
 	},
-    "drawLight": function () {
+	"drawLight": function () {
 
 		// 绘制灯光/漆黑层效果。调用方式 core.plugin.drawLight(...)
 		// 【参数说明】
@@ -67,7 +67,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			// 可以在任何地方（如afterXXX或自定义脚本事件）调用函数，方法为  core.plugin.xxx();
 		}
 	},
-    "shop": function () {
+	"shop": function () {
 		// 【全局商店】相关的功能
 		// 
 		// 打开一个全局商店
@@ -262,7 +262,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			return false;
 		}, 60);
 	},
-    "removeMap": function () {
+	"removeMap": function () {
 		// 高层塔砍层插件，删除后不会存入存档，不可浏览地图也不可飞到。
 		// 推荐用法：
 		// 对于超高层或分区域塔，当在1区时将2区以后的地图删除；1区结束时恢复2区，进二区时删除1区地图，以此类推
@@ -349,7 +349,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			});
 		}
 	},
-    "fiveLayers": function () {
+	"fiveLayers": function () {
 		// 是否启用五图层（增加背景2层和前景2层） 将__enable置为true即会启用；启用后请保存后刷新编辑器
 		// 背景层2将会覆盖背景层 被事件层覆盖 前景层2将会覆盖前景层
 		// 另外 请注意加入两个新图层 会让大地图的性能降低一些
@@ -503,7 +503,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			};
 		}
 	},
-    "itemShop": function () {
+	"itemShop": function () {
 		// 道具商店相关的插件
 		// 可在全塔属性-全局商店中使用「道具商店」事件块进行编辑（如果找不到可以在入口方块中找）
 
@@ -809,7 +809,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		}
 
 	},
-    "enemyLevel": function () {
+	"enemyLevel": function () {
 		// 此插件将提供怪物手册中的怪物境界显示
 		// 使用此插件需要先给每个怪物定义境界，方法如下：
 		// 点击怪物的【配置表格】，找到“【怪物】相关的表格配置”，然后在【名称】仿照增加境界定义：
@@ -895,7 +895,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			core.fillText('ui', core.formatBigNumber(enemy.def || 0), col3 + 30, position, /* [255, 0, 0, 1] */ null, b13);
 		}
 	},
-    "multiHeros": function () {
+	"multiHeros": function () {
 		// 多角色插件
 		// Step 1: 启用本插件
 		// Step 2: 定义每个新的角色各项初始数据（参见下方注释）
@@ -1041,7 +1041,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			core.setFlag("heroId", toHeroId); // 保存切换到的角色ID
 		}
 	},
-    "heroFourFrames": function () {
+	"heroFourFrames": function () {
 		// 样板的勇士/跟随者移动时只使用2、4两帧，观感较差。本插件可以将四帧全用上。
 
 		// 是否启用本插件
@@ -1094,7 +1094,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			return false;
 		}
 	},
-    "routeFixing": function () {
+	"routeFixing": function () {
 		// 是否开启本插件，true 表示启用，false 表示禁用。
 		var __enable = true;
 		if (!__enable) return;
@@ -1185,7 +1185,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			}
 		}, 100);
 	},
-    "numpad": function () {
+	"numpad": function () {
 		// 样板自带的整数输入事件为白屏弹窗且可以误输入任意非法内容但不支持负整数，观感较差。本插件可以将其美化成仿RM样式，使其支持负整数同时带有音效
 		// 另一方面，4399等第三方平台不允许使用包括 core.myprompt() 和 core.myconfirm() 在内的弹窗，因此也需要此插件来替代，不然类似生命魔杖的道具就不好实现了
 		// 关于负整数输入，V2.8.2原生支持其录像的压缩和解压，只是默认的 core.events._action_input() 函数将负数取了绝对值，可以只复写下面的 core.isReplaying() 部分来取消
@@ -1360,7 +1360,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			}
 		}
 	},
-    "sprites": function () {
+	"sprites": function () {
 		// 基于canvas的sprite化，摘编整理自万宁魔塔
 		// 
 		// ---------------------------------------- 第一部分 js代码 （必装） --------------------------------------- //
@@ -1552,7 +1552,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 
 		window.Sprite = Sprite;
 	},
-    "hotReload": function () {
+	"hotReload": function () {
 		/* ---------- 功能说明 ---------- *
 
 		1. 当 libs/ main.js index.html 中的任意一个文件被更改后，会自动刷新塔的页面
@@ -1815,928 +1815,5 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				}, 1000);
 			}
 		})();
-	},
-    "sample": function () {
-		// // 以实现回退键功能为例子
-		// // 注：默认情况 js 文件指的 labs 里的文件
-		// // 第一步：在HTML中添加新增按钮
-		// const rollback = document.createElement('img');
-		// const img_toolbox = document.getElementById('img-toolbox')
-		// rollback.setAttribute('class', 'tools');
-		// rollback.setAttribute('id', 'img-rollback');
-		// main.dom.toolBar.insertBefore(rollback, img_toolbox);
-
-		// // 第二步：在main.js里面注册rollback的资源索引（需要修改./project/materials/icons.png，使用“常用工具”里的便捷PS工具即可）
-		// // 因为是复写函数，所以我将这一步称之为————在main.js里注册资源
-		// // 复制粘贴并修改main.js里的this.statusBar，函数的转发需要写成 core.xxx（什么是函数的转发？……）
-		// core.statusBar.image = {
-    //         floor: document.getElementById('img-floor'),
-    //         name: document.getElementById('img-name'),
-    //         lv: document.getElementById('img-lv'),
-    //         hpmax: document.getElementById('img-hpmax'),
-    //         hp: document.getElementById('img-hp'),
-    //         mana: document.getElementById('img-mana'),
-    //         atk: document.getElementById('img-atk'),
-    //         def: document.getElementById('img-def'),
-    //         mdef: document.getElementById('img-mdef'),
-    //         money: document.getElementById('img-money'),
-    //         exp: document.getElementById('img-exp'),
-    //         up: document.getElementById('img-up'),
-    //         skill: document.getElementById('img-skill'),
-    //         book: document.getElementById('img-book'),
-    //         fly: document.getElementById('img-fly'),
-    //         toolbox: document.getElementById('img-toolbox'),
-    //         keyboard: document.getElementById('img-keyboard'),
-    //         shop: document.getElementById('img-shop'),
-    //         save: document.getElementById('img-save'),
-    //         load: document.getElementById('img-load'),
-    //         settings: document.getElementById('img-settings'),
-    //         btn1: document.getElementById('img-btn1'),
-    //         btn2: document.getElementById('img-btn2'),
-    //         btn3: document.getElementById('img-btn3'),
-    //         btn4: document.getElementById('img-btn4'),
-    //         btn5: document.getElementById('img-btn5'),
-    //         btn6: document.getElementById('img-btn6'),
-    //         btn7: document.getElementById('img-btn7'),
-    //         btn8: document.getElementById('img-btn8'),
-		// 				rollback: document.getElementById('img-rollback') //新增，还可以向后自定义添加
-    //     },
-		// 		// 'img-rollback'在./project/materials/icons.png，因此需要修改icons.png并注册
-		// core.statusBar.icons = {
-    //         floor: 0,
-    //         name: null,
-    //         lv: 1,
-    //         hpmax: 2,
-    //         hp: 3,
-    //         atk: 4,
-    //         def: 5,
-    //         mdef: 6,
-    //         money: 7,
-    //         exp: 8,
-    //         up: 9,
-    //         book: 10,
-    //         fly: 11,
-    //         toolbox: 12,
-    //         keyboard: 13,
-    //         shop: 14,
-    //         save: 15,
-    //         load: 16,
-    //         settings: 17,
-    //         play: 18,
-    //         pause: 19,
-    //         stop: 20,
-    //         speedDown: 21,
-    //         speedUp: 22,
-    //         rewind: 23,
-    //         equipbox: 24,
-    //         mana: 25,
-    //         skill: 26,
-    //         btn1: 27,
-    //         btn2: 28,
-    //         btn3: 29,
-    //         btn4: 30,
-    //         btn5: 31,
-    //         btn6: 32,
-    //         btn7: 33,
-    //         btn8: 34,
-		// 				rollback: 35 //同理新增
-		// 			}
-
-		// // 第三步：让 rollback 的图标显示在 toolBar
-		// // 代码在 control.js 里，为什么不写成 core.xxx 了？因为这里写进control.js，而 control.js 系统会进行转发
-		// control.prototype._updateStatusBar_setToolboxIcon = function () {
-		// 	if (core.isReplaying()) {
-		// 			core.statusBar.image.book.src = core.status.replay.pausing ? core.statusBar.icons.play.src : core.statusBar.icons.pause.src;
-		// 			core.statusBar.image.book.style.opacity = 1;
-		// 			core.statusBar.image.fly.src = core.statusBar.icons.stop.src;
-		// 			core.statusBar.image.fly.style.opacity = 1;
-		// 			core.statusBar.image.toolbox.src = core.statusBar.icons.rewind.src;
-		// 			core.statusBar.image.keyboard.src = core.statusBar.icons.book.src;
-		// 			core.statusBar.image.shop.src = core.statusBar.icons.floor.src;
-		// 			core.statusBar.image.save.src = core.statusBar.icons.speedDown.src;
-		// 			core.statusBar.image.save.style.opacity = 1;
-		// 			core.statusBar.image.load.src = core.statusBar.icons.speedUp.src;
-		// 			core.statusBar.image.settings.src = core.statusBar.icons.save.src;
-		// 			core.statusBar.image.rollback.src = core.statusBar.icons.rollback.src; // 这里是录像时，暂且这样
-		// 	}
-		// 	else {
-		// 			core.statusBar.image.book.src = core.statusBar.icons.book.src;
-		// 			core.statusBar.image.book.style.opacity = core.hasItem('book') ? 1 : 0.3;
-		// 			if (!core.flags.equipboxButton) {
-		// 					core.statusBar.image.fly.src = core.statusBar.icons.fly.src;
-		// 					core.statusBar.image.fly.style.opacity = core.hasItem('fly') ? 1 : 0.3;
-		// 			}
-		// 			else {
-		// 					core.statusBar.image.fly.src = core.statusBar.icons.equipbox.src;
-		// 					core.statusBar.image.fly.style.opacity = 1;
-		// 			}
-		// 			core.statusBar.image.toolbox.src = core.statusBar.icons.toolbox.src;
-		// 			core.statusBar.image.keyboard.src = core.statusBar.icons.keyboard.src;
-		// 			core.statusBar.image.shop.src = core.statusBar.icons.shop.src;
-		// 			core.statusBar.image.save.src = core.statusBar.icons.save.src;
-		// 			core.statusBar.image.save.style.opacity = core.hasFlag('__forbidSave__') ? 0.3 : 1;
-		// 			core.statusBar.image.load.src = core.statusBar.icons.load.src;
-		// 			core.statusBar.image.settings.src = core.statusBar.icons.settings.src;
-		// 			core.statusBar.image.rollback.src = core.statusBar.icons.rollback.src; // 这里，将 rollback 链接到资源
-		// 	}
-		// }
-
-		// // 第四步：点击 rollback 时自动读档（没错，回退的功能就是系统自带的自动读档功能，只是单独写出来后更方便写）
-		// // 这一步其实是两步的合并，若在libs里修改，分别在events.j添加events.prototype.rollBack与在main.js里添加main.statusBar.image.rollback.onclick两个函数
-    // core.statusBar.image.rollback.onclick = function(e) {
-    //     e.stopPropagation();
-		// 		if (core.isReplaying() || core.status.lockControl || core.isMoving()) return;
-    //     if (main.core.isPlaying()) {
-		// 			core.doSL("autoSave", "load") // doSL在control.js里实现，自己去看
-    //     }
-    // }
-		
-		// // 第五步：属于debug，因为初始进入游戏是没有自动存档的，而这时点击 rollback 就会……
-		// // 不仅如此，初始状态下你会发现在拾取物品、对话后并没有自动存档，只有打怪后才会
-		// // 进入游戏并自动存档（楼层属性-首次到达事件-自定义JS脚本 core.autosave(true);即可）
-		// // 并为不同事件后添加自动存档
-		// // 获得某个物品(在events.js，不在items.js)
-		// events.prototype.getItem = function (id, num, x, y, isGentleClick, callback) {
-		// 		if (num == null) num = 1;
-		// 		var itemCls = core.material.items[id].cls;
-		// 		core.autosave(true);
-		// 		core.removeBlock(x, y);
-		// 		core.items.getItemEffect(id, num);
-		// 		var text = '获得 ' + core.material.items[id].name;
-		// 		if (num > 1) text += "x" + num;
-		// 		if (itemCls === 'items' && num == 1) text += core.items.getItemEffectTip(id);
-		// 		core.drawTip(text, id);
-
-		// 		// --- 首次获得道具的提示
-		// 		if (!core.hasFlag("__itemHint__")) core.setFlag("__itemHint__", []);
-		// 		var itemHint = core.getFlag("__itemHint__");
-		// 		if (core.flags.itemFirstText && itemHint.indexOf(id) < 0 && itemCls != 'items') {
-		// 				var hint = core.material.items[id].text || "该道具暂无描述";
-		// 				try {
-		// 						hint = core.replaceText(hint);
-		// 				} catch (e) { }
-		// 				if (!core.status.event.id || core.status.event.id == 'action') {
-		// 						core.insertAction("\t[" + core.material.items[id].name + "," + id + "]" + hint + "\n"
-		// 								+ (id.endsWith('Key') ? "（钥匙类道具，遇到对应的门时自动打开）"
-		// 										: itemCls == 'tools' ? "（消耗类道具，请按T在道具栏使用）"
-		// 												: itemCls == 'constants' ? "（永久类道具，请按T在道具栏使用）"
-		// 														: itemCls == 'equips' ? "（装备类道具，请按Q在装备栏进行装备）" : ""));
-		// 				}
-		// 				itemHint.push(id);
-		// 		}
-
-		// 		this.afterGetItem(id, x, y, isGentleClick);
-		// 		if (callback) callback();
-		// }
-		// // 使用道具后
-		// items.prototype.useItem = function (itemId, noRoute, callback) {
-		// 		if (!this.canUseItem(itemId)) {
-		// 				if (callback) callback();
-		// 				return;
-		// 		}
-		// 		if (noRoute) core.autosave(true);
-		// 		else core.autosave(false);
-		// 		// 执行道具效果
-		// 		this._useItemEffect(itemId);
-		// 		// 执行完毕
-		// 		this._afterUseItem(itemId);
-		// 		// 记录路线
-		// 		if (!noRoute) core.status.route.push("item:" + itemId);
-		// 		if (callback) callback();
-		// }
-		},
-		"reLayout": function () {
-			// 我的方向是先从重构页面布局开始（本人对样板布局有点不习惯，我打算自己写提升体验感）
-			// 我打算把游戏界面改成左右边栏+顶部消息提示框+游戏界面，边栏中自定义各种区域
-			// 原界面：
-			// |-----------|-----------|
-			// | statusBar |					 |
-			// |-----------| gameGroup |
-			// |  toolBar  |					 |
-			// |-----------|-----------|
-			// 重构界面：
-			// 竖屏：（itemsBox与equipsBox在toolBar里）
-			// |--------------|--------|
-			// |   statusBar  |skillBar|
-			// |--------------|--------|
-			// |      messageBox       |
-			// |-----------------------|
-			// |											 |
-			// |									 		 |
-			// |				gameDraw       |
-			// |											 |
-			// |											 |
-			// |-----------------------|
-			// |				toolBar				 |
-			// |-----------------------|
-			// 横屏：
-			// |-----------|-----------|-----------|
-			// |     		    messageBox      	     |
-			// |-----------|-----------|-----------|
-			// | statusBar |					 |  equipBar |
-			// |-----------| gameDraw  |  itemBar  |
-			// | skillBar  |					 |  toolBar  |
-			// |-----------|-----------|-----------|
-
-			// 关于界面的说明：
-			// 我们知道游戏开始时会进行初始化，其中包括control.js中的resize函数调整界面布局
-			// 因此我们应该知道程序何时调用resize，而具体某个块儿当执行resize时，我们要判断是否调用_update函数（优化没必要的运行）
-
-			// 修改HTML
-			// 我们希望这一步程序只执行一次，但又需要每次resize时判断core.domStyle.isVertical
-			// 因此我们需要把这段代码封装到一个函数而不是直接暴露，当初始化或者需要resize时判断core.domStyle.isVertical并调用该函数
-			// 关于return isVertical的作用后面讲
-			let layoutList = ['statusBar', 'toolBar'];
-			this.reLayout = function (isVertical) {
-				if (isVertical == core.domStyle.isVertical) return isVertical;
-				// console.log(isVertical);
-				isVertical = core.domStyle.isVertical;
-				// console.log(isVertical);
-				// 每次重新布局先清除原来布局
-				layoutList.forEach(id => {
-					if (['gameView', 'gameDraw'].includes(id)) return;
-					document.getElementById(id).remove();
-				});
-				// console.log(layoutList);
-				const gameGroup = core.dom.gameGroup;
-				if (isVertical) {
-					// console.log('test2');
-					layoutList = ['statusBar', 'skillBar', 'messageBox', 'gameDraw', 'toolBar'];
-					layoutList.forEach(id => {
-						if (id == 'gameDraw') return;
-						const div = document.createElement('div');
-						div.id = id;
-						gameGroup.appendChild(div);
-						core.dom[id] = document.getElementById(id);
-					})
-					return isVertical
-					// 后面再写
-				} else {
-					// console.log('test1');
-					// 整体布局
-					layoutList = ['messageBox', 'leftBar', 'gameView', 'rightBar'];
-					const leftBarList = ['statusBar', 'toolBar'];
-					const rightBarList = ['equipBar', 'itemBar', 'skillBar']
-					layoutList.forEach(i => {
-						const div = document.createElement('div');
-						div.id = i;
-						gameGroup.appendChild(div);
-						switch (i) {
-							case 'messageBox':
-								const messageBox = document.getElementById(i);
-								core.dom[i] = messageBox;
-								break;
-							case 'gameView':
-								document.getElementById(i).replaceWith(core.dom.gameDraw);
-								break;
-							case 'leftBar':
-								leftBarList.forEach(id => {
-									const div = document.createElement('div');
-									div.id = id;
-									document.getElementById(i).appendChild(div);
-									core.dom[id] = document.getElementById(id);
-								});
-								break;
-							case 'rightBar':
-								rightBarList.forEach(id => {
-									const div = document.createElement('div');
-									div.id = id;
-									document.getElementById(i).appendChild(div);
-									core.dom[id] = document.getElementById(id);
-								});
-								break;
-						}
-					});
-					////// statusBar //////
-					const statusBar = core.dom.statusBar;
-					// const statusList = ['floor', 'name', 'lv', 'hpmax', 'hp', 'mana', 'atk', 'def', 'mdef', 'money', 'exp', 'buffs', 'debuffs', 'keys'];
-					// 原来是直接写的statusList，但这样写就意味着statusList只在该函数中调用，事实上我后面还可能用到，而且这么写似乎有的笨重
-					// 所以，我打算写进project/data.js中，但如何调用呢？那就需要在libs/data.js中注册
-					// 之后如果需要修改editor，也可以直接调用，后续增删改操作也更方便，这种把数据解耦出来很符合封装思维
-					const statusList = core.data.statuses.kinds;
-					const keyList = core.data.statuses.keys;
-					statusList.forEach(id => {
-						const div = document.createElement('div');
-						div.className = 'status';
-						div.id = id;
-						if (id == 'buffs') {
-							Object.assign(div.style, {
-								display: 'grid',
-								gridTemplateColumns: 'repeat(3, 1fr)'
-							});
-							for (i = 0; i < 3; i++) {
-								const innerDiv = document.createElement('div');
-								innerDiv.className = 'buffsBox';
-								innerDiv.id = `buff${i+1}`;
-								div.appendChild(innerDiv);
-							};
-							core.dom.buffsBox = document.getElementsByClassName('buffsBox');
-						} else if (id == 'debuffs') {
-							Object.assign(div.style, {
-								display: 'grid',
-								gridTemplateColumns: 'repeat(3, 1fr)'
-							});
-							for (i = 0; i < 3; i++) {
-								const innerDiv = document.createElement('div');
-								innerDiv.className = 'debuffsBox';
-								innerDiv.id = `debuff${i+1}`;
-								div.appendChild(innerDiv);
-							};
-							core.dom.debuffsBox = document.getElementsByClassName('debuffsBox');
-						} else if (id == 'keys') {
-							Object.assign(div.style, {
-								display: 'grid',
-								gridTemplateColumns: '1fr 1fr 1fr',
-								gridTemplateRows: '1fr 1fr',
-							});
-							for (i = 0; i < keyList.length * 2; i++) {
-								if (i < keyList.length) {
-									const label = document.createElement('label');
-									label.className = 'keyKinds';
-									label.id = keyList[i];
-									div.appendChild(label); 
-								} else { // 钥匙icon
-									const img = document.createElement('img');
-									img.className = 'keyIcons';
-									img.id = `img-${keyList[i]}`;
-									div.appendChild(img);
-								};
-								core.dom.keyKinds = document.getElementsByClassName('keyKinds');
-								core.dom.keyIcons = document.getElementsByClassName('keyIcons');
-							}
-						} else {
-							Object.assign(div.style, {
-								display: 'grid',
-								gridTemplateColumns: '1fr 2fr',
-							});
-							for (i = 0; i < 2; i++) {
-								if (i == 0) {
-									const img = document.createElement('img');
-									img.id = `img-${div.id}`;
-									div.appendChild(img);
-								} else {
-									const label = document.createElement('label');
-									label.id = `label-${div.id}`;
-									div.appendChild(label);
-								}
-							}
-						}
-						statusBar.appendChild(div);
-					});
-					core.dom.status = document.getElementsByClassName('status');
-					////// toolBar //////
-					// 我将怪物手册、楼传等需要获取的归到之后的itemBar里，toolBox（背包）外显为equipBar与itemBar
-					const toolBar = core.dom.toolBar;
-					Object.assign(toolBar.style, {
-						display: 'grid',
-						gridTemplateRows: '1fr 1fr',
-						gridTemplateColumns: 'repeat(4, 1fr)',
-					});
-					const toolsList = core.data.tools.kinds;
-					toolsList.forEach(id => {
-						const img = document.createElement('img');
-						img.id = id;
-						img.className = 'tools';
-						toolBar.appendChild(img);
-					});
-					core.dom.tools = document.getElementsByClassName('tools');
-					////// equipBar //////
-					const equipBar = core.dom.equipBar;
-					Object.assign(equipBar.style, {
-						display: 'grid',
-						gridTemplateColumns: '2fr 1fr',
-						gridTemplateRows: '1fr 1fr',
-					});
-					const equipList = ['weaponText', 'weaponIcon', 'shieldText', 'shieldIcon']
-					equipList.forEach(id => {
-						if (['weaponIcon', 'shielIcon'].includes(id)) {
-							const img = document.createElement('img');
-							img.className = 'equipIcons';
-							img.id = id;
-							equipBar.appendChild(img);
-						} else {
-							const label = document.createElement('label');
-							label.className = 'equipTexts';
-							label.id = id;
-							equipBar.appendChild(label);
-						};
-					});
-					core.dom.equipIcons = document.getElementsByClassName('equipIcons');
-					core.dom.equipTexts = document.getElementsByClassName('equipTexts');
-					////// itemBar //////
-					const itemBar = core.dom.itemBar;
-					const cols = 3, rows = 5;
-					Object.assign(itemBar.style, {
-						display: 'grid',
-						gridTemplateColumns: `repeat(${cols}, 1fr)`,
-						gridTemplateRows: `repeat(${rows}, 1fr)`,
-					});
-					for (i = 0; i < cols * rows; i++) {
-						const div = document.createElement('div');
-						div.className = 'itemsBox';
-						itemBar.appendChild(div);
-					};
-					core.dom.itemsBox = document.getElementsByClassName('itemsBox');
-					////// skillBar //////
-					const skillBar = core.dom.skillBar;
-					Object.assign(skillBar.style, {
-						display: 'grid',
-						gridTemplateColumns: '1fr 1fr',
-						gridTemplateRows: '1fr 1fr',
-					});
-					for (i = 0; i < 4; i++) {
-						const div = document.createElement('div');
-						if (i < 3) {
-							Object.assign(div.style, {
-								display: 'grid',
-								gridTemplateColumns: '1fr 2fr',
-							});
-							for (j = 0; j < 2; j++) {
-								if (j == 0) {
-									const img = document.createElement('img');
-									img.className = 'skillIcons';
-									img.id = `img-skill_${i + 1}`;
-									div.appendChild(img);
-								} else {
-									const label = document.createElement('label');
-									label.className = 'skillLabels';
-									label.id = `label-skill${i + 1}`;
-									div.appendChild(label);
-								}
-							}
-							core.dom.skillIcons = document.getElementsByClassName('skillIcons');
-							core.dom.skillLabels = document.getElementsByClassName('skillLabels');
-						} else {
-							const img = document.createElement('img');
-							img.id = 'skillShop';
-							core.dom.skillShop = document.getElementById('skillShop');
-						}
-						skillBar.appendChild(div);
-					};
-					return isVertical;
-				};
-			}
-		},
-		"reSize": function () {
-			// 接下来开始调整大小、位置与缩放
-			// 基础常量，虽然不改，但写出来更直观，逻辑清晰
-			core.__SIZE__ = 13;
-			core.__PIXELS__ = core.__SIZE__ * 32;
-			core.__HALF_SIZE__ = Math.floor(core.__SIZE__ / 2);
-			core._WIDTH_ = core._HEIGHT_ = core.__SIZE__;
-			core._PX_ = core._PY_ = core.__PIXELS__;
-			core._HALF_WIDTH_ = core._HALF_HEIGHT_ = core.__HALF_SIZE__;
-			// 集中存放一些常量，方便之后微调
-			const CONTENTS = {
-				BORDER: 2, // 边距
-				GAP: 1, // grid布局中的gap
-				// 我用不到这俩，但还是写出来，需要再说
-				TOPBOX_HEIGHT: core.__PIXELS__ * 0.05,
-				GAMEVIEW_SIZE: core.__PIXELS__,
-				BAR_WIDTH: core.__PIXELS__ * 0.32,
-				// 如有需要，自定义左右边栏宽度
-				// LEFTBAR_WIDTH: core.__PIXELS__ * 0.3,
-				// RIGHTBAR_WIDTH: core.__PIXELS__ * 0.3, 
-				// 自定义各板块高度
-				STATUSBAR_HEIGHT: core.__PIXELS__ * 0.8,
-				TOOLBAR_HEIGHT: core.__PIXELS__ * 0.2,
-				EQUIPBAR_HEIGHT: core.__PIXELS__ * 0.25,
-				ITEMBAR_HEIGHT: core.__PIXELS__ * 0.5,
-				SKILLBAR_HEIGHT: core.__PIXELS__  * 0.25, // 之所以不用grid布局这些，是因为我需要根据core.__PIXELS__确定总宽高
-				// 自定义背景（我这里使用统一背景）：
-				UNIFY_BACKGROUND: "url(project/materials/ground.png) repeat",
-				// 缩放比
-				SCALES_LIST: [1, 1.25, 1.5],
-				// 其他……如有需要自行设置并调整
-			};
-			// 竖屏
-			const VERTICAL_CONTENTS = {
-				UPBAR_HEIGHT: core.__PIXELS__ * 0.3,
-				DOWNBAR_HEIGHT: core.__PIXELS__ * 0.1,
-				MESSAGEBOX_HEIGHT: core.__PIXELS__ * 0.06,
-				STATUSBAR_WIDTH: core.__PIXELS__ * 0.8,
-				SKILLBAR_WIDTH: core.__PIXELS__ * 0.2,
-			};
-			// 覆写resize
-			// 游戏窗口每次缩放都会执行一次该函数
-			let preIsVertical;
-			control.prototype.resize = function () {
-				if (main.mode == 'editor') return;
-				const clientWidth = main.dom.body.clientWidth, clientHeight = main.dom.body.clientHeight;
-				const BAR_WIDTH = CONTENTS.BAR_WIDTH;
-				const MESSAGEBOX_HEIGHT = CONTENTS.TOPBOX_HEIGHT;
-				const SCALES_LIST = CONTENTS.SCALES_LIST;
-				const HORIZONTAL_TOTALWIDTH = core.__PIXELS__ + 2 * BAR_WIDTH ;
-				const HORIZONTAL_TOTALHEIGHT = core.__PIXELS__ + MESSAGEBOX_HEIGHT;
-				const VERTICAL_TOTALWIDTH = core.__PIXELS__ ;
-				const VERTICAL_TOTALHEIGHT = core.__PIXELS__  + VERTICAL_CONTENTS.MESSAGEBOX_HEIGHT + VERTICAL_CONTENTS.UPBAR_HEIGHT + VERTICAL_CONTENTS.DOWNBAR_HEIGHT
-				// 处理缩放
-				const horizontalMaxRatio = clientWidth / HORIZONTAL_TOTALWIDTH; 
-				let scale;
-				if (clientWidth >= HORIZONTAL_TOTALWIDTH || (clientWidth > clientHeight && horizontalMaxRatio < 1)) {
-					// 横屏
-					core.domStyle.isVertical = false;
-					core.domStyle.availableScale = [];
-					SCALES_LIST.forEach(function (v) {
-						if (clientWidth >= v * HORIZONTAL_TOTALWIDTH && horizontalMaxRatio >= v) {
-								core.domStyle.availableScale.push(v);
-								scale = v
-						}
-					}); 
-					if (core.domStyle.availableScale.indexOf(core.domStyle.scale) < 0) {
-							core.domStyle.scale = Math.min(1, horizontalMaxRatio);
-					}
-				}
-				else {
-					// 竖屏
-					core.domStyle.isVertical = true;
-					scale = Math.min(1, clientWidth / VERTICAL_TOTALWIDTH);  // 竖屏缩放最大为1
-				}
-				core.domStyle.scale = scale; // 这样就可以动态缩放了（之前只能缩不能放）
-
-				core.domStyle.isVertical = (clientWidth > HORIZONTAL_TOTALWIDTH) ? false : true; // 上面定义了逻辑，现在判断横屏还是竖屏
-				let totalWidth, totalHeight;
-				if (core.domStyle.isVertical) {
-					totalWidthScaled = VERTICAL_TOTALWIDTH * core.domStyle.scale;
-					totalHeightScaled = VERTICAL_TOTALHEIGHT * core.domStyle.scale;
-				} else {
-					totalWidthScaled = HORIZONTAL_TOTALWIDTH * core.domStyle.scale;
-					totalHeightScaled = HORIZONTAL_TOTALHEIGHT * core.domStyle.scale;
-				}
-				preIsVertical = core.reLayout(preIsVertical);
-				// 说明：我们不希望每缩放一次就执行一次reLayout，因此在reLayout中加入一行判断 if (isVertical == core.domStyle.isVertical) return isVertical;
-				// 逻辑为当上一次的core.domStyle.isVertical与这一次的相等时return，
-				// 为了实现这个逻辑，我们需要一个存放上一次core.domStyle.isVertical的变量，这个变量必须在resize之外，不然每次执行完resize就会释放掉，
-				// 第一次preIsVertical为undefined，执行并完成初始化使preIsVertical = core.domStyle.isVertical，
-				// 之后，如果core.domStyle.isVertical没有发生变化，二者相等，直接return
-				// 如果发生变化，执行reLayout并返回新的新的isVertical到preIsVertical，可在reLayout中取消注释进行调试
-				// 其实就是old -> new; if (old == new) return; else old = new
-
-				let statusDisplayArr = this._shouldDisplayStatus(), rows = statusDisplayArr.length; // 判断状态栏显示数量
-
-				const obj = {
-					clientWidth: clientWidth,
-					clientHeight: clientHeight,
-					barWidthScaled: BAR_WIDTH * core.domStyle.scale,
-					messageBoxHeightScaled: MESSAGEBOX_HEIGHT * core.domStyle.scale,
-					// ...水平
-					statusBarHeightScaled: CONTENTS.STATUSBAR_HEIGHT * core.domStyle.scale,
-					toolBarHeightScaled: CONTENTS.TOOLBAR_HEIGHT * core.domStyle.scale,
-					equipBarHeightScaled: CONTENTS.EQUIPBAR_HEIGHT * core.domStyle.scale,
-					itemBarHeightScaled: CONTENTS.ITEMBAR_HEIGHT * core.domStyle.scale,
-					skillBarHeightScaled: CONTENTS.SKILLBAR_HEIGHT * core.domStyle.scale,
-					// ...垂直
-					V_UP_HEIGHT: VERTICAL_CONTENTS.UPBAR_HEIGHT * core.domStyle.scale,
-					V_DOWN_HEIGHT: VERTICAL_CONTENTS.DOWNBAR_HEIGHT * core.domStyle.scale,
-					V_MESSAGE_HEIGHT: VERTICAL_CONTENTS.MESSAGEBOX_HEIGHT * core.domStyle.scale,
-					V_STATUS_WIDTH: VERTICAL_CONTENTS.STATUSBAR_WIDTH * core.domStyle.scale,
-					V_SKILL_WIDTH: VERTICAL_CONTENTS.SKILLBAR_WIDTH * core.domStyle.scale,
-					// ...总宽高
-					totalWidthScaled: totalWidthScaled,
-					totalHeightScaled: totalHeightScaled,
-					// ...其它
-					unifyBackGround: CONTENTS.UNIFY_BACKGROUND,
-					statusDisplayArr: statusDisplayArr,
-					rows: rows,
-					statusBarSize: CONTENTS.STATUSBAR_HEIGHT / 32
-					
-				};
-				// 所有覆写与新添的_resize_函数要在这里调用，且把control.js中相关注册注释掉（或者把下列函数直接写进control.js中）
-				this._doResize(obj);
-				this._resize_gameGroup(obj); 
-				this._resize_canvas(obj);
-				this._resize_messageBox(obj);
-				this._resize_statusBar(obj);
-				this._resize_skillBar(obj);
-				this._resize_equipBar(obj);
-				this._resize_itemBar(obj);
-				this._resize_toolBar(obj);
-				this._resize_status(obj);
-				this._resize_tools(obj);
-				this._resize_equips(obj);
-				this._resize_items(obj);
-				this._resize_skills(obj);
-				// 需要更新内容的函数的写在这里
-				core.updateStatusBar();
-			}
-		// gameGroup
-		control.prototype._resize_gameGroup = function (obj) {
-			const startBackground = core.domStyle.isVertical ? (main.styles.startVerticalBackground || main.styles.startBackground) : main.styles.startBackground;
-			if (main.dom.startBackground.getAttribute('__src__') != startBackground) {
-					main.dom.startBackground.setAttribute('__src__', startBackground);
-					main.dom.startBackground.src = startBackground;
-			}
-			const gameGroup = core.dom.gameGroup;
-			gameGroup.style.width = obj.totalWidthScaled + "px";
-			gameGroup.style.height = obj.totalHeightScaled + "px";
-			gameGroup.style.left = (obj.clientWidth - obj.totalWidthScaled) / 2 + "px";
-			gameGroup.style.top = (obj.clientHeight - obj.totalHeightScaled) / 2 + "px";
-			// floorMsgGroup
-			const floorMsgGroup = core.dom.floorMsgGroup;
-			floorMsgGroup.style = "background-color: black; color: white";
-			floorMsgGroup.style.width = core.__PIXELS__ * core.domStyle.scale + "px";
-			floorMsgGroup.style.height = core.__PIXELS__ * core.domStyle.scale + "px";
-			floorMsgGroup.style.fontSize = 16 * core.domStyle.scale + "px";
-			if (core.domStyle.isVertical) {
-				floorMsgGroup.style.top = obj.V_UP_HEIGHT + obj.V_MESSAGE_HEIGHT+ 'px';
-				floorMsgGroup.style.left = 0;
-			} else {
-				floorMsgGroup.style.top = obj.messageBoxHeightScaled + 'px';
-				floorMsgGroup.style.left = obj.barWidthScaled + 'px';
-			}
-			// startPanel
-			core.dom.startPanel.style.fontSize = 16 * core.domStyle.scale + "px";
-			// musicBtn
-			if (core.domStyle.isVertical || core.domStyle.scale < 1) {
-					core.dom.musicBtn.style.right = core.dom.musicBtn.style.bottom = "3px";
-			}
-			else {
-					core.dom.musicBtn.style.right = (obj.clientWidth - obj.totalWidthScaled) / 2 + "px";
-					core.dom.musicBtn.style.bottom = (obj.clientHeight - obj.totalHeightScaled) / 2 - 27 + "px";
-			}
-		}
-		// messageBox
-		control.prototype._resize_messageBox = function (obj) {
-				const messageBox = core.dom.messageBox;
-				if (core.domStyle.isVertical) {
-					messageBox.style.width = obj.totalWidthScaled + "px";
-					messageBox.style.height = obj.V_MESSAGE_HEIGHT + 'px';
-					messageBox.style.top = obj.V_UP_HEIGHT + 'px';
-					messageBox.style.background = obj.unifyBackGround;
-				} else {
-					messageBox.style.width = obj.totalWidthScaled + "px";
-					messageBox.style.height = obj.messageBoxHeightScaled  + "px";
-					messageBox.style.top = 0;
-					messageBox.style.background = 'black';
-				}
-				messageBox.style.fontSize = 16 * core.domStyle.scale + "px";
-				messageBox.style.display = 'block';
-				messageBox.style.position = 'absolute';
-				
-		}
-		// canvas（gameDraw）
-		control.prototype._resize_canvas = function (obj) {
-			const innerSize = (core.__PIXELS__ * core.domStyle.scale) + "px";
-			if (!core.isPlaying()) {
-				for (let i = 0; i < core.dom.gameCanvas.length; ++i) {
-						const ctx = core.dom.gameCanvas[i].getContext('2d');
-						core.resizeCanvas(ctx, core._PX_, core._PY_);
-						core.dom.gameCanvas[i].style.width = core.dom.gameCanvas[i].style.height = innerSize;
-				}
-			} else {
-				requestAnimationFrame(function () {
-						for (let i = 0; i < core.dom.gameCanvas.length; ++i) {
-								core.dom.gameCanvas[i].style.width = core.dom.gameCanvas[i].style.height = innerSize;
-						}
-				});
-			}
-			core.dom.gif.style.width = core.dom.gif.style.height = innerSize;
-			core.dom.gif2.style.width = core.dom.gif2.style.height = innerSize;
-			core.dom.gameDraw.style.width = core.dom.gameDraw.style.height = innerSize;
-			
-			if (core.domStyle.isVertical) {
-				core.dom.gameDraw.style.top = (obj.V_UP_HEIGHT + obj.V_MESSAGE_HEIGHT) + 'px';
-				core.dom.gameDraw.style.left = 0;
-			} else {
-				core.dom.gameDraw.style.top = '';
-				core.dom.gameDraw.style.bottom = 0;
-				core.dom.gameDraw.style.left = obj.barWidthScaled + 'px';
-			}
-			
-			// resize bigmap
-			core.bigmap.canvas.forEach(function (cn) {
-				var ratio = core.canvas[cn].canvas.hasAttribute('isHD') ? core.domStyle.ratio : 1;
-				core.canvas[cn].canvas.style.width = core.canvas[cn].canvas.width / ratio * core.domStyle.scale + "px";
-				core.canvas[cn].canvas.style.height = core.canvas[cn].canvas.height / ratio * core.domStyle.scale + "px";
-			});
-			// resize dynamic canvas
-			if (!core.isPlaying()) {
-				for (var name in core.dymCanvas) {
-					var ctx = core.dymCanvas[name], canvas = ctx.canvas;
-					// core.maps._setHDCanvasSize(ctx, parseFloat(canvas.getAttribute('_width')), parseFloat(canvas.getAttribute('_height')));
-					canvas.style.left = parseFloat(canvas.getAttribute("_left")) * core.domStyle.scale + "px";
-					canvas.style.top = parseFloat(canvas.getAttribute("_top")) * core.domStyle.scale + "px";
-					var scale = canvas.getAttribute('_scale') || 1;
-					core.resizeCanvas(canvas, canvas.width * scale / core.domStyle.scale, canvas.height * scale / core.domStyle.scale);
-				}
-			} else {
-				for (var name in core.dymCanvas) {
-					var ctx = core.dymCanvas[name], canvas = ctx.canvas;
-					core.resizeCanvas(ctx, parseFloat(canvas.getAttribute("_width")), parseFloat(canvas.getAttribute("_height")))
-					canvas.style.left = parseFloat(canvas.getAttribute("_left")) * core.domStyle.scale + "px";
-					canvas.style.top = parseFloat(canvas.getAttribute("_top")) * core.domStyle.scale + "px";
-				}
-			}
-			// resize next
-			main.dom.next.style.width = main.dom.next.style.height = 5 * core.domStyle.scale + "px";
-			main.dom.next.style.borderBottomWidth = main.dom.next.style.borderRightWidth = 4 * core.domStyle.scale + "px";
-		}
-		// statusBar
-		control.prototype._resize_statusBar = function (obj) {
-			const statusBar = core.dom.statusBar;
-			if (core.domStyle.isVertical) {
-				statusBar.style.width = obj.V_STATUS_WIDTH + 'px';
-				statusBar.style.height = obj.V_UP_HEIGHT + 'px';
-				statusBar.style.top = 0;
-				statusBar.style.background = obj.unifyBackGround
-			} else {
-				statusBar.style.width = obj.barWidthScaled + 'px';
-				statusBar.style.height = obj.statusBarHeightScaled + 'px';
-				statusBar.style.top = obj.messageBoxHeightScaled + 'px';
-				statusBar.style.background = obj.unifyBackGround
-			}
-			statusBar.style.display = 'block';
-			statusBar.style.position = 'absolute';
-		}
-		// toolBar
-		control.prototype._resize_toolBar = function (obj) {
-			const toolBar = core.dom.toolBar;
-			if (core.domStyle.isVertical) {
-				toolBar.style.width = obj.totalWidthScaled + 'px';
-				toolBar.style.height = obj.V_DOWN_HEIGHT + 'px';
-				toolBar.style.bottom = 0;
-				toolBar.style.top = '';
-				toolBar.style.left = 0;
-				toolBar.style.background = obj.unifyBackGround
-			} else {
-				toolBar.style.width = obj.barWidthScaled + 'px';
-				toolBar.style.height = obj.toolBarHeightScaled + 'px';
-				toolBar.style.bottom = 0;
-				toolBar.style.top = '';
-				toolBar.style.left = '';
-				toolBar.style.background = obj.unifyBackGround
-			}
-			toolBar.style.display = 'block';
-			toolBar.style.position = 'absolute';
-		}
-		// equipBar
-		control.prototype._resize_equipBar = function (obj) {
-			const equipBar = core.dom.equipBar;
-			if (core.domStyle.isVertical) {
-				return;
-			} else {
-				equipBar.style.width = obj.barWidthScaled + 'px';
-				equipBar.style.height = obj.equipBarHeightScaled + 'px';
-				equipBar.style.top = obj.messageBoxHeightScaled + 'px';
-				equipBar.style.right = 0;
-				equipBar.style.background = obj.unifyBackGround
-			}
-			equipBar.style.display = 'block';
-			equipBar.style.position = 'absolute';
-		}
-		// itemBar
-		control.prototype._resize_itemBar = function (obj) {
-			const itemBar = core.dom.itemBar;
-			if (core.domStyle.isVertical) {
-				return;
-			} else {
-				itemBar.style.width = obj.barWidthScaled + 'px';
-				itemBar.style.height = obj.itemBarHeightScaled + 'px';
-				itemBar.style.top = obj.messageBoxHeightScaled + obj.equipBarHeightScaled + 'px';
-				itemBar.style.right = 0;
-				itemBar.style.left = '';
-				itemBar.style.background = obj.unifyBackGround
-			}
-			itemBar.style.display = 'block';
-			itemBar.style.position = 'absolute';
-		}
-		// skillBar
-		control.prototype._resize_skillBar = function (obj) {
-			const skillBar = core.dom.skillBar;
-			if (core.domStyle.isVertical) {
-				skillBar.style.width = obj.V_SKILL_WIDTH + 'px';
-				skillBar.style.height = obj.V_UP_HEIGHT + 'px';
-				skillBar.style.right = 0;
-				skillBar.style.left = ''; 
-				skillBar.style.top = 0;
-				skillBar.style.background = obj.unifyBackGround
-			} else {
-				skillBar.style.width = obj.barWidthScaled + 'px';
-				skillBar.style.height = obj.skillBarHeightScaled + 'px';
-				skillBar.style.left = '';
-				skillBar.style.right = 0;
-				skillBar.style.top = '';
-				skillBar.style.bottom = 0;
-				skillBar.style.background = obj.unifyBackGround
-			}
-			skillBar.style.display = 'block';
-			skillBar.style.position = 'absolute';
-		}
-		// 现在区域布局ok了，但你发现你的鼠标按下时错位了对吧
-		// 先理解逻辑，从事件 e 开始：
-		// (e) -> (e.clientX, e.clientY) -> _getClickLoc() -> loc -> onclick() -> ondown()（换皮，目的是注册为事件函数，成为 actions 的一员）,
-		// 也就意味着现在有了该事件函数与该事件的参数 -> doRegisteredAction(action) 将该事件函数传入 doFunc() 中并转换后调用 apply(func, argum...)
-		// func就是该函数，argum就是该事件的参数(loc)，返回true，直接执行该函数 
-		// 处理“鼠标点击”事件的函数为main.js中的onmousedown()，处理获取与解析loc的函数为action中的_getClickLoc()，而从注册该事件到执行封装在ondown()
-		// 所以我要改的是_getClickLoc()
-		actions.prototype._getClickLoc = function (x, y) {
-				let reLoc = { 'x': 0, 'y': 0 };
-				let size = 32 * core.domStyle.scale;
-
-				if (core.domStyle.isVertical) {
-						reLoc.x = 3;
-						reLoc.y = core.dom.statusBar.offsetHeight + core.dom.messageBox.offsetHeight + 3;
-				}
-				else {
-						reLoc.x = core.dom.statusBar.offsetWidth + 3;
-						reLoc.y = core.dom.messageBox.offsetHeight + 3;
-				}
-				const left = core.dom.gameGroup.offsetLeft + reLoc.x;
-				const top = core.dom.gameGroup.offsetTop + reLoc.y;
-				const loc = { 'x': Math.max(x - left, 0), 'y': Math.max(y - top, 0), 'size': size };
-				return loc;
-		};
-		// status
-		control.prototype._resize_status = function (obj) {
-			const statusList = core.data.statuses.kinds;
-			let statusHeight = Math.floor(obj.statusBarSize) / obj.rows * 32 * core.domStyle.scale * 0.8;
-			// console.log(obj.statusDisplayArr);
-			statusList.forEach(id => {
-				let div = document.getElementById(id);
-				div.style.maxWidth = obj.barWidthScaled * 0.9 + 'px';
-				div.style.height = statusHeight + 'px';
-				// style.display = 'block';
-				div.style.display = obj.statusDisplayArr.indexOf(id) < 0 ? 'none' : 'block';
-				if (id == 'buffs') {
-					let buffsBox = core.dom.buffsBox;
-					for (i = 0; i < buffsBox.length; i++) {
-						let innerStyle = buffsBox[i].style;
-						innerStyle.margin = 0.1 * statusHeight + 'px';
-					}
-				} else if (id == 'debuffs') {
-					let debuffsBox = core.dom.debuffsBox;
-					for (i = 0; i < debuffsBox.length; i++) {
-						let innerStyle = debuffsBox[i].style;
-						innerStyle.margin = 0.1 * statusHeight + 'px';
-					}
-				} else if (id == 'keys') {
-					div.style.height = 2 * statusHeight + 'px';
-					let keyKinds = core.dom.keyKinds;
-					for (i = 0; i < keyKinds.length; i++) {
-						let labelStyle = keyKinds[i].style;
-						labelStyle.margin = 0.1 * statusHeight + 'px';
-						labelStyle.color = 'white';
-						labelStyle.fontSize = '0.75em'
-					}
-				} else {
-					for (i = 0; i < 2; i++) {
-						let img = document.getElementById(`img-${div.id}`),
-						label = document.getElementById(`label-${div.id}`);
-						label.style.height = 0.8 * statusHeight + 'px';
-					}
-				}
-			})
-		};
-		// 需要显示的状态
-		control.prototype._shouldDisplayStatus = function (id) {
-			if (id == null) {
-					let toDraw = [], status = core.dom.status;
-					for (i = 0; i < status.length; ++i) {
-							let dom = core.dom.status[i], id = dom.id;
-							if (!this._shouldDisplayStatus(id)) continue;
-							toDraw.push(id);
-					}
-					return toDraw;
-			}
-			let obj = {};
-			core.flags.statusBarItems.forEach(function (v) { obj[v] = true; })
-			switch (id) {
-					case 'floor': return obj.enableFloor;
-					case 'name': return obj.enableName;
-					case 'lv': return obj.enableLv;
-					case 'hp': return obj.enableHP;
-					case 'hpmax': return obj.enableHPMax;
-					case 'mana': return obj.enableMana;
-					case 'atk': return obj.enableAtk;
-					case 'def': return obj.enableDef;
-					case 'mdef': return obj.enableMDef;
-					case 'money': return obj.enableMoney;
-					case 'exp': return obj.enableExp && !obj.levelUpLeftMode;
-					case 'up': return obj.enableLevelUp;
-					case 'skill': return obj.enableSkill;
-					case 'key': return obj.enableKeys;
-					case 'pzf': return obj.enablePZF;
-					case 'debuff': return obj.enableDebuff;
-					default: return true;
-			}
-		};
-		control.prototype._resize_tools = function (obj) {
-			let toolsHeight = obj.toolBarHeightScaled * 0.5 * 0.8;
-			for (i = 0; i < core.dom.tools.length; ++i) {
-					let style = core.dom.tools[i].style;
-					style.height = toolsHeight + "px";
-					style.marginTop = 3 * core.domStyle.scale + "px"
-			}
-		};
-		control.prototype._resize_equips = function(obj) {
-			let equipsHeight = obj.equipBarHeightScaled * 0.5 * 0.8;
-			for (i = 0; i < core.dom.equipTexts.length; ++i) {
-					let style = core.dom.equipTexts[i].style;
-					style.height = equipsHeight + "px";
-					style.marginTop = 3 * core.domStyle.scale + "px"
-			}
-		};
-		control.prototype._resize_items = function(obj) {};
-		control.prototype._resize_skills = function(obj) {};
-	},
+	}
 }

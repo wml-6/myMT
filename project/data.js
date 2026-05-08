@@ -2,14 +2,15 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 {
 	"main": {
 		"floorIds": [
-			"MT0",
-			"MT1"
+			"sample0",
+			"sample1",
+			"sample2",
+			"MT0"
 		],
 		"floorPartitions": [],
 		"images": [
 			"bear.png",
 			"bg.jpg",
-			"brave.png",
 			"dragon.png",
 			"hero.png",
 			"winskin.png"
@@ -22,7 +23,9 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"sword",
 			"zone"
 		],
-		"bgms": [],
+		"bgms": [
+			"bgm.mp3"
+		],
 		"sounds": [
 			"attack.mp3",
 			"bomb.mp3",
@@ -73,7 +76,49 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"商店": "shop.mp3",
 			"领域": "zone"
 		},
-		"levelChoose": null,
+		"levelChoose": [
+			{
+				"title": "简单",
+				"name": "Easy",
+				"hard": 1,
+				"color": [
+					64,
+					255,
+					85,
+					1
+				],
+				"action": [
+					{
+						"type": "comment",
+						"text": "在这里写该难度需执行的事件"
+					}
+				]
+			},
+			{
+				"title": "普通",
+				"name": "Normal",
+				"hard": 2,
+				"color": [
+					255,
+					221,
+					32,
+					1
+				],
+				"action": []
+			},
+			{
+				"title": "困难",
+				"name": "Hard",
+				"hard": 3,
+				"color": [
+					255,
+					68,
+					64,
+					1
+				],
+				"action": []
+			}
+		],
 		"equipName": [
 			"武器",
 			"盾牌"
@@ -84,6 +129,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"startVerticalBackground": "project/images/bg.jpg",
 			"startLogoStyle": "color: black",
 			"startButtonsStyle": "background-color: #32369F; opacity: 0.85; color: #FFFFFF; border: #FFFFFF 2px solid; caret-color: #FFD700;",
+			"statusLeftBackground": "url(project/materials/ground.png) repeat",
 			"statusTopBackground": "url(project/materials/ground.png) repeat",
 			"toolsBackground": "black",
 			"borderColor": [
@@ -117,16 +163,16 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 		]
 	},
 	"firstData": {
-		"title": "我的魔塔",
-		"name": "myMT",
-		"version": "Ver 1.0",
-		"floorId": "MT1",
+		"title": "魔塔样板",
+		"name": "temp",
+		"version": "Ver 2.10.0",
+		"floorId": "sample0",
 		"hero": {
-			"image": "brave.png",
+			"image": "hero.png",
 			"animate": false,
-			"name": "勇士",
+			"name": "阳光",
 			"lv": 1,
-			"hpmax": -1,
+			"hpmax": 9999,
 			"hp": 1000,
 			"manamax": -1,
 			"mana": 0,
@@ -142,9 +188,9 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 				"equips": {}
 			},
 			"loc": {
-				"direction": "down",
+				"direction": "up",
 				"x": 6,
-				"y": 11
+				"y": 10
 			},
 			"flags": {},
 			"followers": [],
@@ -502,7 +548,14 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 				"text": "状态栏默认处于隐藏状态；可以使用“显示状态栏”事件进行显示。"
 			}
 		],
-		"startText": null,
+		"startText": [
+			{
+				"type": "comment",
+				"text": "初始剧情"
+			},
+			"Hi，欢迎来到 HTML5 魔塔样板！\n\n本样板由艾之葵制作，可以让你在不会写任何代码\n的情况下也能做出属于自己的H5魔塔！",
+			"这里游戏开始时的剧情。\n\n你可以在这里写上自己的内容。\n赶快来试一试吧！"
+		],
 		"shops": [
 			{
 				"id": "shop1",
@@ -696,8 +749,8 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"enableKeys"
 		],
 		"autoScale": true,
-		"extendToolbar": false,
-		"flyNearStair": false,
+		"extendToolbar": true,
+		"flyNearStair": true,
 		"flyRecordPosition": false,
 		"itemFirstText": false,
 		"equipboxButton": false,
@@ -709,27 +762,12 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 		"statusCanvas": false,
 		"enableEnemyPoint": true,
 		"enableGentleClick": true,
-		"ignoreChangeFloor": false,
+		"ignoreChangeFloor": true,
 		"canGoDeadZone": false,
 		"enableMoveDirectly": true,
 		"enableRouteFolding": true,
-		"disableShopOnDamage": true,
+		"disableShopOnDamage": false,
 		"blurFg": false,
 		"hideLeftStatusBar": false
-	},
-	"statuses": {
-		"kinds": ['floor', 'name', 'lv', 'hpmax', 'hp', 'mana', 'atk', 'def', 'mdef', 'money', 'exp', 'buffs', 'debuffs', 'keys'],
-		"buffs": [],
-		"debuffs": [],
-		"keys": ['redKey', 'blueKey', 'yellowKey'],
-	},
-	"tools": {
-		"kinds": [
-			'changeToButton', 'keyBoard', 'quickLoad', 'quickShop', 'extraFunc', 'save', 'load', 'settings',
-			'changeToSetting', 'btn1', 'btn2', 'btn3', 'btn4', 'btn5', 'btn6', 'btn7'
-		],
-	},
-	"skills": {
-		"kinds": []
 	}
 }

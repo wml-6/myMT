@@ -317,7 +317,7 @@ type gameStatus = {
     },
     globalAttribute: {
         equipName: string[]
-        statusleftbackground: string
+        statusLeftBackground: string
         statusTopBackground: string
         toolsBackground: string
         borderColor: string

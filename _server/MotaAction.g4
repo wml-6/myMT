@@ -656,7 +656,7 @@ var code = {
     startVerticalBackground: EvalString_1,
     startLogoStyle: EvalString_2,
     startButtonsStyle: EvalString_3,
-    statusleftbackground: EvalString_4,
+    statusLeftBackground: EvalString_4,
     statusTopBackground: EvalString_5,
     toolsBackground: EvalString_6,
     floorChangingStyle: EvalString_7,
@@ -4063,7 +4063,7 @@ Floor_Meta_List
 
 Global_Attribute_List
     :   '全局字体'|'横屏左侧状态栏背景'|'竖屏上方状态栏背景'|'竖屏下方道具栏背景'|'边框颜色'|'状态栏文字色'|'选中框颜色'|'楼层转换样式'|'装备列表'
-    /*Global_Attribute_List ['font','statusleftbackground','statusTopBackground', 'toolsBackground', 'borderColor', 'statusBarColor', 'selectColor', 'floorChangingStyle', 'equipName']*/;
+    /*Global_Attribute_List ['font','statusLeftBackground','statusTopBackground', 'toolsBackground', 'borderColor', 'statusBarColor', 'selectColor', 'floorChangingStyle', 'equipName']*/;
 
 Global_Value_List
     :   '血网伤害'|'中毒伤害'|'衰弱效果'|'红宝石效果'|'蓝宝石效果'|'绿宝石效果'|'红血瓶效果'|'蓝血瓶效果'|'黄血瓶效果'|'绿血瓶效果'|'破甲比例'|'反击比例'|'净化比例'|'仇恨增加值'|'图块每帧时间'|'上下楼时间'

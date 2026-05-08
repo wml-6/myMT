@@ -239,7 +239,7 @@ function core () {
         },
         "globalAttribute": {
             'equipName': main.equipName || [],
-            "statusleftbackground": main.styles.statusleftbackground || "url(project/materials/ground.png) repeat",
+            "statusLeftBackground": main.styles.statusLeftBackground || "url(project/materials/ground.png) repeat",
             "statusTopBackground": main.styles.statusTopBackground || "url(project/materials/ground.png) repeat",
             "toolsBackground": main.styles.toolsBackground || "url(project/materials/ground.png) repeat",
             "borderColor": main.styles.borderColor || [204, 204, 204, 1],

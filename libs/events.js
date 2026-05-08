@@ -2831,14 +2831,6 @@ events.prototype.openToolbox = function (fromUserAction) {
     core.ui._drawToolbox();
 }
 
-////// 点击回退键时自动读档 //////
-// 直接在插件中与core.statusBar.image.rollback.onclick一同实现
-// events.prototype.rollBack = function (fromUserAction) {
-//     if (core.isReplaying()) return;
-//     if (!this._checkStatus('rollback', fromUserAction)) return;
-//         core.doSL("autoSave", "load") // doSL在control.js里实现，自己去看
-// }
-
 ////// 点击快捷商店按钮时的打开操作 //////
 events.prototype.openQuickShop = function (fromUserAction) {
     if (core.isReplaying()) return;
@@ -2926,7 +2918,6 @@ events.prototype.openSettings = function (fromUserAction) {
     core.playSound('打开界面');
     core.ui._drawSettings();
 }
-
 
 // ------ 一些事件的具体执行过程 ------ //
 

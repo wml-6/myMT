@@ -130,7 +130,7 @@ ActionParser.prototype.parse = function (obj,type) {
       if(!obj) obj={};
       return MotaActionBlocks['mainStyle_m'].xmlText([
         obj.startBackground, obj.startVerticalBackground || obj.startBackground, obj.startLogoStyle, obj.startButtonsStyle, 
-        obj.statusleftbackground, obj.statusTopBackground, obj.toolsBackground, obj.floorChangingStyle,
+        obj.statusLeftBackground, obj.statusTopBackground, obj.toolsBackground, obj.floorChangingStyle,
         obj.statusBarColor, 'rgba('+obj.statusBarColor+')', obj.borderColor, 'rgba('+obj.borderColor+')', 
         obj.selectColor, 'rgba(' + obj.selectColor + ')', obj.font
       ]);

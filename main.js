@@ -186,7 +186,7 @@ function main() {
             btn5: 31,
             btn6: 32,
             btn7: 33,
-            btn8: 34,
+            btn8: 34
         },
         floor: document.getElementById('floor'),
         name: document.getElementById('name'),
@@ -862,7 +862,7 @@ main.prototype.listen = function () {
 
     ////// 点击工具栏时 //////
     main.dom.hard.onclick = function () {
-        main.core.control.setToolbarButton(!core.domStyle.toolbarBtn); 
+        main.core.control.setToolbarButton(!core.domStyle.toolbarBtn);
     };
 
     ////// 手机端的按钮1-7 //////
