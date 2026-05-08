@@ -275,8 +275,10 @@ main.prototype.init = function (mode, callback) {
                 ].forEach(function (t) {
                     coreData[t] = main[t];
                 });
+                
                 main.core.init(coreData, callback);
                 main.core.resize();
+                
                 // 自动放缩最大化
                 if (!main.replayChecking) {
                     if (core.getLocalStorage('autoScale') == null) {

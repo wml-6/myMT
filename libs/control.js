@@ -3328,7 +3328,7 @@ control.prototype.resize = function () {
         is15x15: false,
         hideLeftStatusBar
     };
-
+    core.test();
     this._doResize(obj);
     this.setToolbarButton();
     core.updateStatusBar();

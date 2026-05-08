@@ -1815,5 +1815,62 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				}, 1000);
 			}
 		})();
+	},
+	"test": function () {
+		this.test = function() {
+			console.log('test')
+			console.log(core.dom.statusBar.style.display)
+		}
+	},
+	"statusBar": function () {
+		main.dom.floorMsgGroup.style.display = 'none';
+		main.dom.statusBar.style.display = 'none';
+		main.dom.toolBar.style.display = 'none';
+
+		const H = {
+			GAMEVIEW_WIDTH: 696,
+			GAMEVIEW_HEIGHT: 436,
+			INFO_BAR_HEIGHT: 20,
+			BAR_WIDTH: 130,
+			BLOCK_WIDTH: 114,
+			// left
+			STATUS_PANEL_HEIGHT: 160,
+			BUFFS_BLOCK_HEIGHT: 80,
+			INFO_BLOCK_HEIGHT: 160,
+			// right
+			EQUIP_BLOCK_HEIGHT: 94,
+			KEY_BLOCK_HEIGHT: 54,
+			ITEM_BOX_HEIGHT: 154,
+			TOOL_BOX_HEIGHT: 74,
+			// background
+			GLOBAL_BACKGROUND: "statusBackground",
+			LEFTBAR_BACKGROUND: "leftBar.png",
+			RIGHTBAR_BACKGROUND: "rightBar.png",
+		};
+		const V = {
+			GAMEVIEW_WIDTH: 416,
+			GAMEVIEW_HEIGHT: 636,
+			INFO_BAR_HEIGHT: 18,
+			// top
+			TOP_BAR_HEIGHT: 130,
+			TOP_BLOCK_HEIGHT: 114,
+			STATUS_PANEL_WIDTH: 160,
+			KEY_BLOCK_WIDTH: 58,
+			BUFFS_BLOCK_WIDTH: 87,
+			EQUIP_BLOCK_WIDTH: 87,
+			// bottom
+			BOTTOM_BAR_HEIGHT: 72,
+			BOTTOM_BLOCK_HEIGHT: 64,
+			ITEM_BOX_WIDTH: 264,
+			TOOL_BOX_WIDTH: 128,
+			// background
+			GLOBAL_BACKGROUND: "statusBackground2",
+			TOPBAR_BACKGROUND: "topBar.png",
+			BOTTOMBAR_BACKGROUND: "bottomBar.png",
+		};
+		const SCALE_LIST = [1, 1.25, 1.5, 2, 2.25, 2.5];
+		const STATUS_LIST = ['hp', 'atk', 'def', 'money'];
+		const KEY_LIST = ['yellowKey', 'blueKey', 'redKey'];
+		const TEXT_COLOR = 'white';
 	}
 }
