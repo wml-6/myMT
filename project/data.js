@@ -9,8 +9,14 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 		"images": [
 			"bear.png",
 			"bg.jpg",
+			"bottomBar.png",
 			"brave.png",
 			"dragon.png",
+			"leftBar.png",
+			"rightBar.png",
+			"statusBackground.png",
+			"statusBackground2.png",
+			"topBar.png",
 			"winskin.png"
 		],
 		"tilesets": [

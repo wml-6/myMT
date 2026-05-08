@@ -1816,14 +1816,8 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			}
 		})();
 	},
-	"test": function () {
-		this.test = function() {
-			console.log('test')
-			console.log(core.dom.statusBar.style.display)
-		}
-	},
 	"statusBar": function () {
-		main.dom.floorMsgGroup.style.display = 'none';
+		main.dom.floorMsgGroup.remove();
 		main.dom.statusBar.style.display = 'none';
 		main.dom.toolBar.style.display = 'none';
 
@@ -1842,10 +1836,6 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			KEY_BLOCK_HEIGHT: 54,
 			ITEM_BOX_HEIGHT: 154,
 			TOOL_BOX_HEIGHT: 74,
-			// background
-			GLOBAL_BACKGROUND: "statusBackground",
-			LEFTBAR_BACKGROUND: "leftBar.png",
-			RIGHTBAR_BACKGROUND: "rightBar.png",
 		};
 		const V = {
 			GAMEVIEW_WIDTH: 416,
@@ -1863,14 +1853,243 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			BOTTOM_BLOCK_HEIGHT: 64,
 			ITEM_BOX_WIDTH: 264,
 			TOOL_BOX_WIDTH: 128,
-			// background
-			GLOBAL_BACKGROUND: "statusBackground2",
-			TOPBAR_BACKGROUND: "topBar.png",
-			BOTTOMBAR_BACKGROUND: "bottomBar.png",
 		};
 		const SCALE_LIST = [1, 1.25, 1.5, 2, 2.25, 2.5];
 		const STATUS_LIST = ['hp', 'atk', 'def', 'money'];
 		const KEY_LIST = ['yellowKey', 'blueKey', 'redKey'];
 		const TEXT_COLOR = 'white';
-	}
+
+		const outerBackground = document.createElement('canvas');
+		outerBackground.style.position = 'absolute';
+		outerBackground.style.zIndex = 5;
+		outerBackground.id = 'outerBackground';
+		outerBackground.style.imageRendering = 'pixelated';
+
+		main.dom.outerBackground = outerBackground;
+		main.dom.startPanel.insertAdjacentElement('afterend', outerBackground);
+
+		const outerUI = document.createElement('canvas');
+		outerUI.style.position = 'absolute';
+		outerUI.style.zIndex = 165;
+		outerUI.id = 'outerUI';
+		main.dom.outerUI = outerUI;
+		outerBackground.insertAdjacentElement('afterend', outerUI);
+
+		if (main.replayChecking) return;
+		main.canvas.outerUI = outerUI.getContext('2d');
+		// 高清修复状态栏Canvas
+		core.maps._setHDCanvasSize(main.canvas.outerUI,
+			core.domStyle.isVertical ? V.GAMEVIEW_WIDTH : H.GAMEVIEW_WIDTH,
+			core.domStyle.isVertical ? V.GAMEVIEW_HEIGHT : H.GAMEVIEW_HEIGHT
+		);
+
+		// outerUI.onclick = function (e) {
+		// 	try {
+		// 		e.preventDefault();
+		// 		if (!core.isPlaying()) return false;
+		// 		const left = core.dom.gameGroup.offsetLeft;
+		// 		const top = core.dom.gameGroup.offsetTop;
+		// 		const px = parseInt((e.clientX - left) / core.domStyle.scale);
+		// 		const py = parseInt((e.clientY - top) / core.domStyle.scale);
+		// 		core.ui.statusBar.onclick(px, py);
+		// 	} catch (ee) {
+		// 		console.log(ee);
+		// 	}
+		// };
+
+		core.control.resize = function () {
+			if (main.replayChecking) return;
+			if (main.mode == 'editor') return;
+
+			const clientWidth = main.dom.body.clientWidth;
+			const clientHeight = main.dom.body.clientHeight;
+			const canvasWidth = core.__PIXELS__;
+
+			const isVertical = clientHeight > clientWidth;
+			core.domStyle.isVertical = isVertical;
+
+			const totalWidth = isVertical ? V.GAMEVIEW_WIDTH : H.GAMEVIEW_WIDTH;
+			const totalHeight = isVertical ? V.GAMEVIEW_HEIGHT : H.GAMEVIEW_HEIGHT;
+			// 自适应缩放
+			const maxRatio = Math.min(clientWidth / totalWidth, clientHeight / totalHeight);
+			let scale;
+			if (isVertical) {
+				core.domStyle.availableScale = [];
+				scale = Math.min(1, clientWidth / totalWidth)
+			} else {
+				core.domStyle.availableScale = [];
+				SCALE_LIST.forEach(v => {
+					if (clientWidth > v * totalWidth && maxRatio > v) {
+						core.domStyle.availableScale.push(v);
+						scale = v;
+					}
+				})
+			}
+			core.domStyle.scale = scale;
+
+			const totalWidthScaled = totalWidth * core.domStyle.scale;
+			const totalHeightScaled = totalHeight * core.domStyle.scale;
+
+			const gameDrawBox = isVertical ? {
+				left: 0,
+				top: V.TOP_BAR_HEIGHT + V.INFO_BAR_HEIGHT
+			} : {
+				left: H.BAR_WIDTH,
+				top: H.INFO_BAR_HEIGHT
+			};
+
+			const obj = {
+				clientWidth: clientWidth,
+				clientHeight: clientHeight,
+				canvasWidth: canvasWidth,
+				totalWidth: totalWidthScaled,
+				totalHeight: totalHeightScaled,
+				gameDrawBox: gameDrawBox,
+				globalAttribute: core.status.globalAttribute || core.initStatus.globalAttribute
+			};
+
+			_resize_gameGroup(obj);
+			_resize_canvas(obj);
+
+			if (core.status.automaticRoute == null) {
+				core.status.automaticRoute = {};
+			}
+
+			if (core.canvas.outerUI) {
+				core.ui.statusBar._update_background();
+				// core.ui.statusBar._update_toolBox();
+			}
+			// core.status.lastPropsDrawn = null;
+			// core.ui.statusBar.infoText = null;
+			core.updateStatusBar();
+		}
+
+		const _resize_gameGroup = function (obj) {
+			const gameGroup = core.dom.gameGroup;
+			gameGroup.style.width = obj.totalWidth + "px";
+			gameGroup.style.height = obj.totalHeight + "px";
+			gameGroup.style.left = (obj.clientWidth - obj.totalWidth) / 2 + "px";
+			gameGroup.style.top = (obj.clientHeight - obj.totalHeight) / 2 + "px";
+			// core.test(core.dom.floorMsgGroup.style.display)
+			core.dom.musicBtn.style.right = (obj.clientWidth - obj.totalWidth) / 2 + "px";
+			core.dom.musicBtn.style.bottom = (obj.clientHeight - obj.totalHeight) / 2 - 27 + "px";
+			core.dom.enlargeBtn.style.right = (obj.clientWidth - obj.totalWidth) / 2 + 31 + "px";
+			core.dom.enlargeBtn.style.bottom = (obj.clientHeight - obj.totalHeight) / 2 - 27 + "px";
+			main.dom.startBackground.src = main.styles.startBackground;
+		};
+
+		const _resize_canvas = function (obj) {
+			main.dom.outerBackground.style.width = obj.totalWidth + 'px';
+			main.dom.outerBackground.style.height = obj.totalHeight + 'px';
+			main.dom.outerUI.style.width = obj.totalWidth + 'px';
+			main.dom.outerUI.style.height = obj.totalHeight + 'px';
+
+			const innerSize = (obj.canvasWidth * core.domStyle.scale) + "px";
+			requestAnimationFrame(function () {
+            for (let i = 0; i < core.dom.gameCanvas.length; ++i) {
+                core.dom.gameCanvas[i].style.width = core.dom.gameCanvas[i].style.height = innerSize;
+            }
+        }
+			);
+
+			core.dom.gif.style.width = core.dom.gif.style.height = innerSize;
+			core.dom.gif2.style.width = core.dom.gif2.style.height = innerSize;
+			core.dom.gameDraw.style.width = core.dom.gameDraw.style.height = innerSize;
+			core.dom.gameDraw.style.top = obj.gameDrawBox.top * core.domStyle.scale + "px";
+			core.dom.gameDraw.style.left = obj.gameDrawBox.left * core.domStyle.scale + "px";
+
+			// resize bigmap
+			core.bigmap.canvas.forEach(function (cn) {
+        let ratio = core.canvas[cn].canvas.hasAttribute('isHD') ? core.domStyle.ratio : 1;
+        core.canvas[cn].canvas.style.width = core.canvas[cn].canvas.width / ratio * core.domStyle.scale + "px";
+        core.canvas[cn].canvas.style.height = core.canvas[cn].canvas.height / ratio * core.domStyle.scale + "px";
+			});
+
+			// resize dynamic canvas
+			for (const name in core.dymCanvas) {
+				const ctx = core.dymCanvas[name];
+				const canvas = ctx.canvas;
+				const ratio = canvas.hasAttribute('isHD') ? core.domStyle.ratio : 1;
+				canvas.style.width = canvas.width / ratio * core.domStyle.scale + "px";
+				canvas.style.height = canvas.height / ratio * core.domStyle.scale + "px";
+				canvas.style.left = parseFloat(canvas.getAttribute("_left")) * core.domStyle.scale + "px";
+				canvas.style.top = parseFloat(canvas.getAttribute("_top")) * core.domStyle.scale + "px";
+			}
+
+			// resize next
+			main.dom.next.style.width = main.dom.next.style.height = 5 * core.domStyle.scale + "px";
+			main.dom.next.style.borderBottomWidth = main.dom.next.style.borderRightWidth = 4 * core.domStyle.scale + "px";
+		};
+
+		// 鼠标点击位置修复
+		actions.prototype._getClickLoc = function (x, y) {
+			let size = 32 * core.domStyle.scale;
+			let left = main.dom.gameDraw.offsetLeft + main.dom.gameGroup.offsetLeft;
+			let top = main.dom.gameDraw.offsetTop + main.dom.gameGroup.offsetTop;
+			let loc = { 'x': Math.max(x - left, 0), 'y': Math.max(y - top, 0), 'size': size };
+			return loc;
+		}
+
+		class StatusBar {
+			constructor() {
+				this.init()
+			}
+
+			init() {
+				this.toolbarAction = [
+					[main.core.openQuickShop, core.doSL, core.doSL, main.core.openKeyBoard],
+					[main.core.openSettings, main.core.save, main.core.load, main.core.openSettings]
+				];
+				this.replayAction = [
+					[core.triggerReplay, core.stopReplay, core.rewindReplay],
+					[core.speedDownReplay, core.speedUpReplay, core.control._replay_SL]
+				];
+			}
+
+			update() {
+				if (main.replayChecking) return;
+				this._update_background();
+				// this._update_props();
+				// this._update_items();
+				// this._update_equips();
+				// this._update_keys();
+				// this._update_infoWindow();
+				// this._update_infoBar();
+				// this._update_buffs();
+			}
+
+			_update_background() {
+				if (main.replayChecking) return;
+				const bgctx = main.dom.outerBackground.getContext("2d");
+				const uictx = main.dom.outerUI.getContext("2d");
+
+				// 设置高清Canvas尺寸
+				const width = core.domStyle.isVertical ? V.GAMEVIEW_WIDTH : H.GAMEVIEW_WIDTH;
+				const height = core.domStyle.isVertical ? V.GAMEVIEW_HEIGHT : H.GAMEVIEW_HEIGHT;
+				core.maps._setHDCanvasSize(bgctx, width, height);
+				core.maps._setHDCanvasSize(uictx, width, height);
+
+				if (core.domStyle.isVertical) {
+					const bg = core.material.images.images['statusBackground2.png']; // 不要写在前面的对象中，直接写在这里
+					if (bg) {
+						bgctx.drawImage(bg, 0, 0, V.GAMEVIEW_WIDTH, V.GAMEVIEW_HEIGHT);
+					}
+				} else {
+					const bg1 = core.material.images.images['statusBackground.png'];
+					const bg2 = core.material.images.images['leftBar.png'];
+					const bg3 = core.material.images.images['rightBar.png'];
+					bgctx.drawImage(bg1, 0, H.INFO_BAR_HEIGHT, H.GAMEVIEW_WIDTH, H.GAMEVIEW_HEIGHT);
+					bgctx.drawImage(bg2, 0, H.INFO_BAR_HEIGHT, H.BAR_WIDTH, H.GAMEVIEW_HEIGHT - H.INFO_BAR_HEIGHT);
+					bgctx.drawImage(bg3, H.BAR_WIDTH + core.__PIXELS__, H.INFO_BAR_HEIGHT, H.BAR_WIDTH, H.GAMEVIEW_HEIGHT - H.INFO_BAR_HEIGHT);
+					//bgctx.fillStyle = CONSTANTS.BACKGROUND_COLOR;
+					bgctx.fillRect(0, 0, H.GAMEVIEW_WIDTH, H.INFO_BAR_HEIGHT);
+				}
+				core.setTextAlign('outerUI', 'center');
+			}
+		}
+
+		core.ui.statusBar = new StatusBar();
+		
+
+	},
 }
