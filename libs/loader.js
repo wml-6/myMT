@@ -32,6 +32,7 @@ loader.prototype._load = function (callback) {
 }
 
 loader.prototype._load_sync = function (callback) {
+    
     this._loadAnimates_sync();
     this._loadMusic_sync();
     core.loader._loadMaterials_sync(function () {

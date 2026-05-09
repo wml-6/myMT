@@ -290,7 +290,7 @@ core.prototype.init = function (coreData, callback) {
             core.canvas[name].canvas.height = (b ? core.__PIXELS__ : core._PY_);
         }
     }
-
+    
     core.loader._load(function () {
         core.extensions._load(function () {
             core._afterLoadResources(callback);

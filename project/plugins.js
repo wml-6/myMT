@@ -4,6 +4,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 	"init": function () {
 		this._afterLoadResources = function () {
 			// 本函数将在所有资源加载完毕后，游戏开启前被执行
+			// core.ui.statusBar.init()
 		}
 	},
 	"drawLight": function () {
@@ -1822,20 +1823,24 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		main.dom.toolBar.style.display = 'none';
 
 		const H = {
-			GAMEVIEW_WIDTH: 696,
-			GAMEVIEW_HEIGHT: 436,
+			GAMEVIEW_WIDTH: 696, // 416+130*2
+			GAMEVIEW_HEIGHT: 436, // 416+20
 			INFO_BAR_HEIGHT: 20,
 			BAR_WIDTH: 130,
-			BLOCK_WIDTH: 114,
-			// left
+			BLOCK_WIDTH: 114, // 130-8*2（8为两块儿间间隔）
+			// left 160+80+160+2*8=416
 			STATUS_PANEL_HEIGHT: 160,
 			BUFFS_BLOCK_HEIGHT: 80,
 			INFO_BLOCK_HEIGHT: 160,
-			// right
+			// right 94+54+154+74+8*5=416
 			EQUIP_BLOCK_HEIGHT: 94,
 			KEY_BLOCK_HEIGHT: 54,
 			ITEM_BOX_HEIGHT: 154,
 			TOOL_BOX_HEIGHT: 74,
+			// background 图片位于project/images文件中
+			GLOBAL_BACKGROUND: "statusBackground.png",
+			LEFTBAR_BACKGROUND: "leftBar.png",
+			RIGHTBAR_BACKGROUND: "rightBar.png",
 		};
 		const V = {
 			GAMEVIEW_WIDTH: 416,
@@ -1853,18 +1858,21 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			BOTTOM_BLOCK_HEIGHT: 64,
 			ITEM_BOX_WIDTH: 264,
 			TOOL_BOX_WIDTH: 128,
+			// background
+			GLOBAL_BACKGROUND: "statusBackground2.png",
+			TOPBAR_BACKGROUND: "topBar.png",
+			BOTTOMBAR_BACKGROUND: "bottomBar.png",
 		};
-		const SCALE_LIST = [1, 1.25, 1.5, 2, 2.25, 2.5];
-		const STATUS_LIST = ['hp', 'atk', 'def', 'money'];
+		const SCALE_LIST = [1, 1.25, 1.5, 2, 2.25, 2.5]; // 缩放比
+		const STATUS_LIST = ['hp', 'atk', 'def', 'money']; // 状态栏属性
 		const KEY_LIST = ['yellowKey', 'blueKey', 'redKey'];
 		const TEXT_COLOR = 'white';
 
+		// 创建两层画布，一层为背景层，一层用于绘制UI
 		const outerBackground = document.createElement('canvas');
 		outerBackground.style.position = 'absolute';
 		outerBackground.style.zIndex = 5;
 		outerBackground.id = 'outerBackground';
-		outerBackground.style.imageRendering = 'pixelated';
-
 		main.dom.outerBackground = outerBackground;
 		main.dom.startPanel.insertAdjacentElement('afterend', outerBackground);
 
@@ -1875,32 +1883,30 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		main.dom.outerUI = outerUI;
 		outerBackground.insertAdjacentElement('afterend', outerUI);
 
-		if (main.replayChecking) return;
-		main.canvas.outerUI = outerUI.getContext('2d');
-		// 高清修复状态栏Canvas
-		core.maps._setHDCanvasSize(main.canvas.outerUI,
-			core.domStyle.isVertical ? V.GAMEVIEW_WIDTH : H.GAMEVIEW_WIDTH,
-			core.domStyle.isVertical ? V.GAMEVIEW_HEIGHT : H.GAMEVIEW_HEIGHT
-		);
+		setTimeout(function() {
+			if (main.replayChecking) return;
+			main.canvas.outerUI = outerUI.getContext('2d');
+			// 高清修复状态栏Canvas
+			core.maps._setHDCanvasSize(main.canvas.outerUI,
+				core.domStyle.isVertical ? V.GAMEVIEW_WIDTH : H.GAMEVIEW_WIDTH,
+				core.domStyle.isVertical ? V.GAMEVIEW_HEIGHT : H.GAMEVIEW_HEIGHT
+			);
+		})
+		// 这里要说明一下：
+		// 其一，什么是高清修复？
+		// 		 高清修复是指的有的设备因分辨率过高（同尺寸下能容纳的像素更多），若以原来的缩放会导致其像素密度变小而模糊，
+		// 因此需要计算设备分辨率再调整总缩放比，再以总缩放比绘制UI，使其像素密度恢复正常。
+		// 其二，为什么要设置setTimeout？
+		// 		 这个说起来有点麻烦，首先在core.js中的276行就是转发函数，而关于图片的加载在第293行，因程序开始会先对插件中的函数进行转发再加载图片，
+		//		 而我们覆写了control.resize函数（就在下面），其中会根据core.canvas.outerUI判断是否更新背景等图片，
+		// 若不设置setTimeout会导致第一次转发时显示图片undefine，设置后就会使第一次执行转发函数时跳过这一步，并在之后resize时正常显示，
+		// 其实这对游戏并没有什么影响……但你也不想调试时顶着行报错吧。
 
-		// outerUI.onclick = function (e) {
-		// 	try {
-		// 		e.preventDefault();
-		// 		if (!core.isPlaying()) return false;
-		// 		const left = core.dom.gameGroup.offsetLeft;
-		// 		const top = core.dom.gameGroup.offsetTop;
-		// 		const px = parseInt((e.clientX - left) / core.domStyle.scale);
-		// 		const py = parseInt((e.clientY - top) / core.domStyle.scale);
-		// 		core.ui.statusBar.onclick(px, py);
-		// 	} catch (ee) {
-		// 		console.log(ee);
-		// 	}
-		// };
 
 		core.control.resize = function () {
 			if (main.replayChecking) return;
 			if (main.mode == 'editor') return;
-
+			
 			const clientWidth = main.dom.body.clientWidth;
 			const clientHeight = main.dom.body.clientHeight;
 			const canvasWidth = core.__PIXELS__;
@@ -2021,7 +2027,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			main.dom.next.style.borderBottomWidth = main.dom.next.style.borderRightWidth = 4 * core.domStyle.scale + "px";
 		};
 
-		// 鼠标点击位置修复
+		// 鼠标点击gameCanvas时位置修复
 		actions.prototype._getClickLoc = function (x, y) {
 			let size = 32 * core.domStyle.scale;
 			let left = main.dom.gameDraw.offsetLeft + main.dom.gameGroup.offsetLeft;
@@ -2029,6 +2035,21 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			let loc = { 'x': Math.max(x - left, 0), 'y': Math.max(y - top, 0), 'size': size };
 			return loc;
 		}
+
+		// outerUI点击事件
+		outerUI.onclick = function (e) {
+			try {
+				e.preventDefault();
+				if (!core.isPlaying()) return false;
+				const left = core.dom.gameGroup.offsetLeft;
+				const top = core.dom.gameGroup.offsetTop;
+				const px = parseInt((e.clientX - left) / core.domStyle.scale);
+				const py = parseInt((e.clientY - top) / core.domStyle.scale);
+				core.ui.statusBar.onclick(px, py); // 在下面class StatusBar中定义
+			} catch (ee) {
+				console.log(ee);
+			}
+		};
 
 		class StatusBar {
 			constructor() {
@@ -2070,17 +2091,20 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				core.maps._setHDCanvasSize(uictx, width, height);
 
 				if (core.domStyle.isVertical) {
-					const bg = core.material.images.images['statusBackground2.png']; // 不要写在前面的对象中，直接写在这里
+					const bg = core.material.images.images[V.GLOBAL_BACKGROUND]; // 不要写在前面的对象中，直接写在这里
 					if (bg) {
 						bgctx.drawImage(bg, 0, 0, V.GAMEVIEW_WIDTH, V.GAMEVIEW_HEIGHT);
 					}
 				} else {
-					const bg1 = core.material.images.images['statusBackground.png'];
-					const bg2 = core.material.images.images['leftBar.png'];
-					const bg3 = core.material.images.images['rightBar.png'];
-					bgctx.drawImage(bg1, 0, H.INFO_BAR_HEIGHT, H.GAMEVIEW_WIDTH, H.GAMEVIEW_HEIGHT);
+					const bg1 = core.material.images.images[H.GLOBAL_BACKGROUND];
+					const bg2 = core.material.images.images[H.LEFTBAR_BACKGROUND];
+					const bg3 = core.material.images.images[H.RIGHTBAR_BACKGROUND];
 					bgctx.drawImage(bg2, 0, H.INFO_BAR_HEIGHT, H.BAR_WIDTH, H.GAMEVIEW_HEIGHT - H.INFO_BAR_HEIGHT);
+					bgctx.globalAlpha = 0.7,
 					bgctx.drawImage(bg3, H.BAR_WIDTH + core.__PIXELS__, H.INFO_BAR_HEIGHT, H.BAR_WIDTH, H.GAMEVIEW_HEIGHT - H.INFO_BAR_HEIGHT);
+					bgctx.drawImage(bg1, 0, H.INFO_BAR_HEIGHT, H.GAMEVIEW_WIDTH, H.GAMEVIEW_HEIGHT);
+					
+					
 					//bgctx.fillStyle = CONSTANTS.BACKGROUND_COLOR;
 					bgctx.fillRect(0, 0, H.GAMEVIEW_WIDTH, H.INFO_BAR_HEIGHT);
 				}
