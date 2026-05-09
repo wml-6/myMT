@@ -12,10 +12,12 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"bottomBar.png",
 			"brave.png",
 			"dragon.png",
+			"keys.png",
 			"leftBar.png",
 			"rightBar.png",
 			"statusBackground.png",
 			"statusBackground2.png",
+			"statusBackground_vertical.png",
 			"topBar.png",
 			"winskin.png"
 		],

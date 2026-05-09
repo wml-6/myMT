@@ -1,4 +1,5 @@
 ///<reference path='../runtime.d.ts'/>
+
 var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 {
 	"init": function () {
@@ -1823,20 +1824,33 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		main.dom.toolBar.style.display = 'none';
 
 		const H = {
-			GAMEVIEW_WIDTH: 696, // 416+130*2
+			GAMEVIEW_WIDTH: 676, // 416+130*2
 			GAMEVIEW_HEIGHT: 436, // 416+20
 			INFO_BAR_HEIGHT: 20,
 			BAR_WIDTH: 130,
 			BLOCK_WIDTH: 114, // 130-8*2（8为两块儿间间隔）
+			////// size //////
 			// left 160+80+160+2*8=416
 			STATUS_PANEL_HEIGHT: 160,
-			BUFFS_BLOCK_HEIGHT: 80,
+			SKILL_BLOCK_HEIGHT: 80,
 			INFO_BLOCK_HEIGHT: 160,
 			// right 94+54+154+74+8*5=416
 			EQUIP_BLOCK_HEIGHT: 94,
 			KEY_BLOCK_HEIGHT: 54,
 			ITEM_BOX_HEIGHT: 154,
 			TOOL_BOX_HEIGHT: 74,
+			////// position //////
+			// left
+			LEFT_BLOCK_LEFT: 8,
+			STATUS_PANEL_TOP: 0,
+			SKILL_BLOCK_TOP: 160,
+			INFO_BLOCK_TOP: 248, // 160+80+8
+			// right，因为top与left的优先级要高于bottom与right，我们统一使用top与left
+			RIGHT_BLOCK_LEFT: 554, // 416+130+8
+			EQUIP_BLOCK_TOP: 28, // 20+8
+			KEY_BLOCK_TOP: 130, // 28+94+8
+			ITEM_BOX_TOP: 192, // 130+54+8
+			TOOL_BOX_TOP: 354, // 192+154+8
 			// background 图片位于project/images文件中
 			GLOBAL_BACKGROUND: "statusBackground.png",
 			LEFTBAR_BACKGROUND: "leftBar.png",
@@ -1846,18 +1860,30 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			GAMEVIEW_WIDTH: 416,
 			GAMEVIEW_HEIGHT: 636,
 			INFO_BAR_HEIGHT: 18,
+			////// size //////
 			// top
 			TOP_BAR_HEIGHT: 130,
 			TOP_BLOCK_HEIGHT: 114,
 			STATUS_PANEL_WIDTH: 160,
 			KEY_BLOCK_WIDTH: 58,
-			BUFFS_BLOCK_WIDTH: 87,
+			INFO_BLOCK_WIDTH: 87,
 			EQUIP_BLOCK_WIDTH: 87,
 			// bottom
 			BOTTOM_BAR_HEIGHT: 72,
 			BOTTOM_BLOCK_HEIGHT: 64,
 			ITEM_BOX_WIDTH: 264,
 			TOOL_BOX_WIDTH: 128,
+			////// position //////
+			// top
+			TOP_BLOCK_TOP: 8,
+			STATUS_PANEL_LEFT: 0,
+			KEY_BLOCK_LEFT: 160,
+			INFO_BLOCK_LEFT: 226, // 160+58+8
+			EQUIP_BLOCK_LEFT: 321, // 226+87+8
+			// bottom
+			BOTTOM_BLOCK_TOP: 574, // 130+18+416+8
+			ITEM_BOX_LEFT: 8,
+			TOOL_BOX_LEFT: 136, // 128+8
 			// background
 			GLOBAL_BACKGROUND: "statusBackground2.png",
 			TOPBAR_BACKGROUND: "topBar.png",
@@ -1867,6 +1893,12 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		const STATUS_LIST = ['hp', 'atk', 'def', 'money']; // 状态栏属性
 		const KEY_LIST = ['yellowKey', 'blueKey', 'redKey'];
 		const TEXT_COLOR = 'white';
+		const STATUS_POPS_GAP = 24;
+		const INFO_BAR_DEFAULT_TEXT = "<H>帮助  <S>保存游戏  <D>读取游戏  <N>重新开始";
+		// 下面两行用于绘制itemBox
+		// 因这第一步转发，core.status还未定义，使用core.initStatus，对之后不会造成影响
+		let itemBoxList = Array(16).fill(0);
+		core.initStatus.hero["flags"] = {"itemBoxList": itemBoxList}
 
 		// 创建两层画布，一层为背景层，一层用于绘制UI
 		const outerBackground = document.createElement('canvas');
@@ -1898,9 +1930,9 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		// 因此需要计算设备分辨率再调整总缩放比，再以总缩放比绘制UI，使其像素密度恢复正常。
 		// 其二，为什么要设置setTimeout？
 		// 		 这个说起来有点麻烦，首先在core.js中的276行就是转发函数，而关于图片的加载在第293行，因程序开始会先对插件中的函数进行转发再加载图片，
-		//		 而我们覆写了control.resize函数（就在下面），其中会根据core.canvas.outerUI判断是否更新背景等图片，
+		//		 而我们覆写了control.resize函数（就在下面），其中会配合if (core.canvas.outerUI) 判断是否更新背景等图片，
 		// 若不设置setTimeout会导致第一次转发时显示图片undefine，设置后就会使第一次执行转发函数时跳过这一步，并在之后resize时正常显示，
-		// 其实这对游戏并没有什么影响……但你也不想调试时顶着行报错吧。
+		// 		 或者在需要先加载图片的_update_xxx中逐一添加 if (!core.material.images.xxx) return;
 
 
 		core.control.resize = function () {
@@ -1910,13 +1942,11 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			const clientWidth = main.dom.body.clientWidth;
 			const clientHeight = main.dom.body.clientHeight;
 			const canvasWidth = core.__PIXELS__;
-
 			const isVertical = clientHeight > clientWidth;
 			core.domStyle.isVertical = isVertical;
-
 			const totalWidth = isVertical ? V.GAMEVIEW_WIDTH : H.GAMEVIEW_WIDTH;
 			const totalHeight = isVertical ? V.GAMEVIEW_HEIGHT : H.GAMEVIEW_HEIGHT;
-			// 自适应缩放
+			// 自适应缩放（无需使用本地存储）
 			const maxRatio = Math.min(clientWidth / totalWidth, clientHeight / totalHeight);
 			let scale;
 			if (isVertical) {
@@ -1935,7 +1965,6 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 
 			const totalWidthScaled = totalWidth * core.domStyle.scale;
 			const totalHeightScaled = totalHeight * core.domStyle.scale;
-
 			const gameDrawBox = isVertical ? {
 				left: 0,
 				top: V.TOP_BAR_HEIGHT + V.INFO_BAR_HEIGHT
@@ -1961,12 +1990,13 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				core.status.automaticRoute = {};
 			}
 
-			if (core.canvas.outerUI) {
-				core.ui.statusBar._update_background();
-				// core.ui.statusBar._update_toolBox();
+			if (core.canvas.outerUI) { // 配合前面setTimout
+				core.ui.statusBar.update() // 每次缩放更新
 			}
+			
 			// core.status.lastPropsDrawn = null;
 			// core.ui.statusBar.infoText = null;
+			
 			core.updateStatusBar();
 		}
 
@@ -1976,7 +2006,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			gameGroup.style.height = obj.totalHeight + "px";
 			gameGroup.style.left = (obj.clientWidth - obj.totalWidth) / 2 + "px";
 			gameGroup.style.top = (obj.clientHeight - obj.totalHeight) / 2 + "px";
-			// core.test(core.dom.floorMsgGroup.style.display)
+			
 			core.dom.musicBtn.style.right = (obj.clientWidth - obj.totalWidth) / 2 + "px";
 			core.dom.musicBtn.style.bottom = (obj.clientHeight - obj.totalHeight) / 2 - 27 + "px";
 			core.dom.enlargeBtn.style.right = (obj.clientWidth - obj.totalWidth) / 2 + 31 + "px";
@@ -2027,6 +2057,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			main.dom.next.style.borderBottomWidth = main.dom.next.style.borderRightWidth = 4 * core.domStyle.scale + "px";
 		};
 
+		// 一些修复
 		// 鼠标点击gameCanvas时位置修复
 		actions.prototype._getClickLoc = function (x, y) {
 			let size = 32 * core.domStyle.scale;
@@ -2034,8 +2065,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			let top = main.dom.gameDraw.offsetTop + main.dom.gameGroup.offsetTop;
 			let loc = { 'x': Math.max(x - left, 0), 'y': Math.max(y - top, 0), 'size': size };
 			return loc;
-		}
-
+		};
 		// outerUI点击事件
 		outerUI.onclick = function (e) {
 			try {
@@ -2050,9 +2080,35 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				console.log(ee);
 			}
 		};
+		// 确保进入游戏就能正常显示
+		ui.prototype.closePanel = function () {
+			if (core.status.hero && core.status.hero.flags) {
+					// 清除全部临时变量
+					Object.keys(core.status.hero.flags).forEach(function (name) {
+							if (name.startsWith("@temp@") || /^arg\d+$/.test(name)) {
+									delete core.status.hero.flags[name];
+							}
+					});
+			}
+			this.clearUI();
+			core.ui.statusBar.update(); // 加了这一行
+			core.maps.generateGroundPattern();
+			core.updateStatusBar(true);
+			core.unlockControl();
+			core.status.event.data = null;
+			core.status.event.id = null;
+			core.status.event.selection = null;
+			core.status.event.ui = null;
+			core.status.event.interval = null;
+			// 清除onDownInterval
+			clearInterval(core.interval.onDownInterval);
+			core.interval.onDownInterval = 'tmp';
+		};
 
 		class StatusBar {
 			constructor() {
+				this.infoText = null;
+				this.selectedItem = null;
 				this.init()
 			}
 
@@ -2070,17 +2126,19 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			update() {
 				if (main.replayChecking) return;
 				this._update_background();
-				// this._update_props();
-				// this._update_items();
-				// this._update_equips();
-				// this._update_keys();
+				this._update_props();
+				this._update_equips();
+				this._update_keys();
+				this._update_tools();
+				this._update_items();
+				this._update_infoBar();
 				// this._update_infoWindow();
-				// this._update_infoBar();
-				// this._update_buffs();
+				// this._update_skills();
 			}
 
 			_update_background() {
 				if (main.replayChecking) return;
+				// if (!core.material.images.images) return;
 				const bgctx = main.dom.outerBackground.getContext("2d");
 				const uictx = main.dom.outerUI.getContext("2d");
 
@@ -2091,29 +2149,279 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				core.maps._setHDCanvasSize(uictx, width, height);
 
 				if (core.domStyle.isVertical) {
-					const bg = core.material.images.images[V.GLOBAL_BACKGROUND]; // 不要写在前面的对象中，直接写在这里
-					if (bg) {
-						bgctx.drawImage(bg, 0, 0, V.GAMEVIEW_WIDTH, V.GAMEVIEW_HEIGHT);
-					}
+					const bg1 = core.material.images.images[V.TOPBAR_BACKGROUND];
+					const bg2 = core.material.images.images[V.BOTTOMBAR_BACKGROUND];
+					const bg3 = core.material.images.images[V.GLOBAL_BACKGROUND];
+					bgctx.drawImage(bg1, 0, 0, V.GAMEVIEW_WIDTH, V.TOP_BAR_HEIGHT);
+					bgctx.drawImage(bg2, 0, V.TOP_BAR_HEIGHT + V.INFO_BAR_HEIGHT + core.__PIXELS__ , V.GAMEVIEW_WIDTH, V.BOTTOM_BAR_HEIGHT);
+					bgctx.globalAlpha = 0.7;
+					bgctx.drawImage(bg3, 0, 0, V.GAMEVIEW_WIDTH, V.GAMEVIEW_HEIGHT);
 				} else {
-					const bg1 = core.material.images.images[H.GLOBAL_BACKGROUND];
-					const bg2 = core.material.images.images[H.LEFTBAR_BACKGROUND];
-					const bg3 = core.material.images.images[H.RIGHTBAR_BACKGROUND];
-					bgctx.drawImage(bg2, 0, H.INFO_BAR_HEIGHT, H.BAR_WIDTH, H.GAMEVIEW_HEIGHT - H.INFO_BAR_HEIGHT);
-					bgctx.globalAlpha = 0.7,
-					bgctx.drawImage(bg3, H.BAR_WIDTH + core.__PIXELS__, H.INFO_BAR_HEIGHT, H.BAR_WIDTH, H.GAMEVIEW_HEIGHT - H.INFO_BAR_HEIGHT);
-					bgctx.drawImage(bg1, 0, H.INFO_BAR_HEIGHT, H.GAMEVIEW_WIDTH, H.GAMEVIEW_HEIGHT);
-					
-					
-					//bgctx.fillStyle = CONSTANTS.BACKGROUND_COLOR;
+					const bg1 = core.material.images.images[H.LEFTBAR_BACKGROUND];
+					const bg2 = core.material.images.images[H.RIGHTBAR_BACKGROUND];
+					const bg3 = core.material.images.images[H.GLOBAL_BACKGROUND];
+					bgctx.drawImage(bg1, 0, H.INFO_BAR_HEIGHT, H.BAR_WIDTH, H.GAMEVIEW_HEIGHT - H.INFO_BAR_HEIGHT);
+					bgctx.drawImage(bg2, H.BAR_WIDTH + core.__PIXELS__, H.INFO_BAR_HEIGHT, H.BAR_WIDTH, H.GAMEVIEW_HEIGHT - H.INFO_BAR_HEIGHT);
+					bgctx.globalAlpha = 0.7; // 透明度与顺序相关
+					bgctx.drawImage(bg3, 0, H.INFO_BAR_HEIGHT, H.GAMEVIEW_WIDTH, H.GAMEVIEW_HEIGHT - H.INFO_BAR_HEIGHT);
+
 					bgctx.fillRect(0, 0, H.GAMEVIEW_WIDTH, H.INFO_BAR_HEIGHT);
 				}
 				core.setTextAlign('outerUI', 'center');
+			};
+
+			_update_props(updatedFloorTitle) {
+				if (!updatedFloorTitle && core.status.floorId) {
+					updatedFloorTitle = core.status.maps[core.status.floorId].title;
+				}
+
+				const drawStatusList = (baseX, baseY) => {
+					core.setTextAlign('outerUI', 'right');
+
+					STATUS_LIST.forEach((prop) => {
+						core.status.hero[prop] = Math.round(core.status.hero[prop]);
+						core.fillText("outerUI", core.getRealStatus(prop), baseX, baseY, TEXT_COLOR);
+						baseY += STATUS_POPS_GAP;
+					});
+
+					core.setTextAlign('outerUI', 'center');
+				};
+
+				core.setFont("outerUI", "bold 16px Verdana");
+
+				if (core.domStyle.isVertical) {
+					core.clearMap("outerUI", 8, 0, 150, 120);
+					if (updatedFloorTitle) {
+						core.fillBoldText("outerUI", updatedFloorTitle, 54, 22, TEXT_COLOR);
+					}
+					drawStatusList(96, 46);
+				} else {
+					core.clearMap("outerUI", 8, 0, 120, 150);
+					if (updatedFloorTitle) {
+						core.fillBoldText("outerUI", updatedFloorTitle, 64, 62, TEXT_COLOR);
+					}
+					drawStatusList(110, 93);
+				}
+			};
+
+			_update_equips() {
+				core.setFont("outerUI", 'bold 16px Verdana');
+				const drawEquip = (baseX, baseY, id, color, back) => {
+					if (core.domStyle.isVertical) {
+						if (!id) core.fillText("outerUI", back, baseX + 42, baseY + 48, color);
+						else {
+							core.fillText("outerUI", core.material.items[id].name, baseX + 42, baseY + 48, color);
+							const icon = core.material.icons.items[id];
+							core.drawImage('outerUI', core.material.images.items, 0, 32 * icon, 32, 32, baseX + 24, baseY - 5, 32, 32);
+						}
+					} else {
+						if (!id) core.fillBoldText("outerUI", back, baseX + 85, baseY + 11, color);
+						else {
+							core.fillText("outerUI", core.material.items[id].name, baseX + 85, baseY + 11, color);
+							var icon = core.material.icons.items[id];
+							core.drawImage('outerUI', core.material.images.items, 0, 32 * icon, 32, 32, baseX + 2, baseY - 9, 32, 32);
+						}
+					}
+				};
+
+				if (core.domStyle.isVertical) {
+					core.clearMap("outerUI", V.EQUIP_BLOCK_LEFT, V.TOP_BLOCK_TOP, 86, 120);
+					drawEquip(V.EQUIP_BLOCK_LEFT, V.TOP_BLOCK_TOP + 10, core.getFlag("nowWeapon"), "#FFCFAE", "无武器");
+					drawEquip(V.EQUIP_BLOCK_LEFT, V.TOP_BLOCK_TOP + 75, core.getFlag("nowShield"), "#D1CEFF", "无防具");
+				} else {
+					core.clearMap("outerUI", H.RIGHT_BLOCK_LEFT, H.EQUIP_BLOCK_TOP, 120, 86);
+					drawEquip(H.RIGHT_BLOCK_LEFT, H.EQUIP_BLOCK_TOP + 8, core.getFlag("nowWeapon"), "#FFCFAE", "无武器");
+					drawEquip(H.RIGHT_BLOCK_LEFT, H.EQUIP_BLOCK_TOP + 55, core.getFlag("nowShield"), "#D1CEFF", "无防具");
+				}
+			};
+
+			_update_keys() {
+				const drawKeyList = (baseX, baseY) => {
+					const todraw = [];
+					KEY_LIST.forEach((key, i) => {
+						todraw[i] = core.itemCount(key);
+					});
+
+					for (let i = 0; i < KEY_LIST.length; i++) {
+						let delta = i * 32;
+						if (core.domStyle.isVertical) {
+							this.drawKey(KEY_LIST[i], baseX + 16, baseY + delta - 16);
+						} else {
+							this.drawKey(KEY_LIST[i], baseX + delta, baseY);
+						}
+
+						core.setFont("outerUI", 'bold 16px Verdana');
+						core.setTextAlign("outerUI", "center");
+						if (core.domStyle.isVertical) {
+							core.fillBoldText("outerUI", todraw[i], baseX + 16, baseY + 116 + delta, "white");
+						} else {
+							core.fillBoldText("outerUI", todraw[i], baseX + delta + 5, baseY + 32, "white");
+						}
+					}
+				};
+				if (core.domStyle.isVertical) {
+					core.clearMap("outerUI", V.KEY_BLOCK_LEFT, V.TOP_BLOCK_TOP, 58, 120);
+					drawKeyList(V.KEY_BLOCK_LEFT + 8, V.TOP_BLOCK_TOP + 8);
+				} else {
+					core.clearMap("outerUI", H.RIGHT_BLOCK_LEFT, H.KEY_BLOCK_TOP, 120, 48);
+					drawKeyList(H.RIGHT_BLOCK_LEFT + 16, H.KEY_BLOCK_TOP + 4);
+				}
+			};
+			drawKey(key, x, y) {
+				let sx = 3, sy = 0;
+				if (key == "blueKey") {
+					sx += 16;
+				} else if (key == "yellowKey") {
+					sy += 16;
+				}
+				core.drawImage("outerUI", "keys.png", sx, sy, 10, 16, x, y, 10, 16);
+			};
+
+			_update_tools() {
+				const tools = core.isReplaying() ? [
+					[core.status.replay.pausing ? "play" : "pause", "stop", "rewind"],
+					["speedDown", "speedUp", "save"],
+				] : [
+					["shop", "back", "forward", "keyboard"],
+					["settings", "save", "load", "pack"],
+				];
+				if (core.domStyle.isVertical) {
+					core.clearMap("outerUI", V.TOOL_BOX_LEFT, V.BOTTOM_BLOCK_TOP, 128, 64);
+					for (let i = 0; i < tools.length; i++) {
+						for (let j = 0; j < tools[i].length; j++) {
+							core.drawIcon(
+								"outerUI",
+								tools[i][j],
+								V.TOOL_BOX_LEFT + j * 28,
+								V.BOTTOM_BLOCK_TOP + i * 28,
+								28,
+								28
+							);
+						}
+					}
+				} else {
+					core.clearMap("outerUI", H.RIGHT_BLOCK_LEFT, H.TOOL_BOX_TOP, 128, 64);
+					for (let i = 0; i < tools.length; i++) {
+						for (let j = 0; j < tools[i].length; j++) {
+							core.drawIcon(
+								"outerUI",
+								tools[i][j],
+								H.RIGHT_BLOCK_LEFT + j * 28,
+								H.TOOL_BOX_TOP + 20 + i * 28,
+								28,
+								28
+							);
+						}
+					}
+				}
+			};
+
+			_update_items() {
+				// 更新物品自动靠前补齐
+				// 还需要覆写有关物品获取的函数
+				const itemsList = core.initStatus.hero.flags.itemBoxList;
+				// const itemsList = ['book', 'fly'];
+				const size = 28;
+				let loc, rows, cols;
+				if (core.domStyle.isVertical) {
+					rows = 2;
+					cols = 8;
+					loc = [V.ITEM_BOX_LEFT + size * 4, V.BOTTOM_BLOCK_TOP];
+				} else {
+					rows = 4;
+					cols = 4;
+					loc = [H.RIGHT_BLOCK_LEFT, H.ITEM_BOX_TOP + size * 2];
+				};
+				core.clearMap("outerUI", loc[0], loc[1], 32 * cols, 32 * rows)
+				for (let row = 0; row < rows; row++) {
+					for (let col = 0; col < cols; col++) {
+						if (itemsList[row * rows + col]) {
+							core.drawIcon("outerUI", itemsList[row * rows + col], loc[0] + 28 * col, loc[1] + 28 * row, size, size)
+						}
+					}
+				}
+			};
+
+			// _update_infoWindow() {
+			// 	core.setTextAlign("outerUI", "center")
+			// 	const itemId = this.selectedItem;
+
+			// 	if (core.domStyle.isVertical) {
+			// 		// 竖屏下信息窗口使用新的位置和布局
+			// 		core.clearMap("outerUI", CONSTANTS.INFO_BLOCK_LEFT_VERTICAL, CONSTANTS.INFO_BLOCK_TOP_VERTICAL, CONSTANTS.INFO_BLOCK_WIDTH_VERTICAL, CONSTANTS.INFO_BLOCK_HEIGHT_VERTICAL);
+			// 		if (this.selectedItem) {
+			// 			const icon = core.material.icons.items[itemId];
+			// 			const item = core.material.items[itemId];
+			// 			core.fillText("outerUI", item.name,
+			// 				CONSTANTS.INFO_BLOCK_LEFT_VERTICAL + 64, CONSTANTS.INFO_BLOCK_TOP_VERTICAL + 22, CONSTANTS.INFO_TEXT_COLOR, `${CONSTANTS.FONT_SIZE_NORMAL}px ${CONSTANTS.FONT_FAMILY}`);
+			// 			core.drawImage('outerUI', core.material.images.items, 0, 32 * icon, 32, 32,
+			// 				CONSTANTS.INFO_BLOCK_LEFT_VERTICAL + 128, CONSTANTS.INFO_BLOCK_TOP_VERTICAL + 2, 32, 32);
+			// 			core.ui.drawTextContent("outerUI", item.text, {
+			// 				left: CONSTANTS.INFO_BLOCK_LEFT_VERTICAL + 3,
+			// 				top: CONSTANTS.INFO_BLOCK_TOP_VERTICAL + 36,
+			// 				maxWidth: CONSTANTS.INFO_BLOCK_WIDTH_VERTICAL - 3,
+			// 				color: CONSTANTS.INFO_TEXT_COLOR,
+			// 				fontSize: CONSTANTS.INFO_TEXT_WEIGHT
+			// 			});
+			// 		}
+			// 	} else {
+			// 		core.clearMap("outerUI", CONSTANTS.INFO_BLOCK_LEFT, CONSTANTS.INFO_BLOCK_TOP, CONSTANTS.INFO_BLOCK_WIDTH, CONSTANTS.INFO_BLOCK_HEIGHT);
+			// 		if (this.selectedItem) {
+			// 			const icon = core.material.icons.items[itemId];
+			// 			core.fillText("outerUI", core.material.items[itemId].name, CONSTANTS.INFO_BLOCK_LEFT + 35, CONSTANTS.INFO_BLOCK_TOP + 25, CONSTANTS.INFO_TEXT_COLOR, `${CONSTANTS.FONT_SIZE_NORMAL}px ${CONSTANTS.FONT_FAMILY}`);
+			// 			core.drawImage('outerUI', core.material.images.items, 0, 32 * icon, 32, 32,
+			// 				CONSTANTS.INFO_BLOCK_LEFT + 70, CONSTANTS.INFO_BLOCK_TOP + 4, 32, 32);
+			// 			core.ui.drawTextContent("outerUI", core.material.items[itemId].text, {
+			// 				left: CONSTANTS.INFO_BLOCK_LEFT + 1,
+			// 				top: CONSTANTS.INFO_BLOCK_TOP + 36,
+			// 				maxWidth: CONSTANTS.INFO_BLOCK_WIDTH - 1,
+			// 				color: CONSTANTS.INFO_TEXT_COLOR,
+			// 				fontSize: CONSTANTS.INFO_TEXT_WEIGHT
+			// 			});
+			// 		}
+			// 	}
+			// }
+
+			// showItemInfo(itemId) {
+			// 	this.selectedItem = itemId;
+			// 	this._update_infoWindow();
+			// }
+
+			// clearItemInfo() {
+			// 	this.selectedItem = null;
+			// 	this._update_infoWindow();
+			// };
+			_update_infoBar() {
+				core.setTextAlign('outerUI', 'left');
+				let text = this.infoText;
+				if (!text) text = INFO_BAR_DEFAULT_TEXT;
+				const fontSize = core.domStyle.isVertical ? "bold 14px Verdana" : "bold 16px Verdana";
+				core.setFont("outerUI", fontSize);
+				
+				if (core.domStyle.isVertical) {
+					core.clearMap("outerUI", 0, V.TOP_BAR_HEIGHT, V.GAMEVIEW_WIDTH, V.INFO_BAR_HEIGHT);
+					core.fillText("outerUI", text, 0, V.TOP_BAR_HEIGHT + 16, TEXT_COLOR);
+				} else {
+					core.clearMap("outerUI", 0, 0, H.GAMEVIEW_WIDTH, H.INFO_BAR_HEIGHT);
+					core.fillText("outerUI", text, 130, 18, TEXT_COLOR);
+				}
+
+				core.setTextAlign('outerUI', 'center');
+			};
+			print(text) {
+				this.infoText = text;
+				this._update_infoBar();
+			};
+			clearInfo() {
+				// this.clearItemInfo();
+				this.infoText = ""; // 清空当前文本
+				this._update_infoBar();
 			}
 		}
 
 		core.ui.statusBar = new StatusBar();
-		
-
+		core.control.clearStatusBar = function () {
+			core.clearMap("outerUI");
+		};
 	},
 }
