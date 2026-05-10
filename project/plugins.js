@@ -1822,83 +1822,125 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		main.dom.floorMsgGroup.remove();
 		main.dom.statusBar.style.display = 'none';
 		main.dom.toolBar.style.display = 'none';
-
-		const H = {
-			GAMEVIEW_WIDTH: 676, // 416+130*2
-			GAMEVIEW_HEIGHT: 436, // 416+20
-			INFO_BAR_HEIGHT: 20,
-			BAR_WIDTH: 130,
-			BLOCK_WIDTH: 114, // 130-8*2（8为两块儿间间隔）
-			////// size //////
-			// left 160+80+160+2*8=416
-			STATUS_PANEL_HEIGHT: 160,
-			SKILL_BLOCK_HEIGHT: 80,
-			INFO_BLOCK_HEIGHT: 160,
-			// right 94+54+154+74+8*5=416
-			EQUIP_BLOCK_HEIGHT: 94,
-			KEY_BLOCK_HEIGHT: 54,
-			ITEM_BOX_HEIGHT: 154,
-			TOOL_BOX_HEIGHT: 74,
-			////// position //////
-			// left
-			LEFT_BLOCK_LEFT: 8,
-			STATUS_PANEL_TOP: 0,
-			SKILL_BLOCK_TOP: 160,
-			INFO_BLOCK_TOP: 248, // 160+80+8
-			// right，因为top与left的优先级要高于bottom与right，我们统一使用top与left
-			RIGHT_BLOCK_LEFT: 554, // 416+130+8
-			EQUIP_BLOCK_TOP: 28, // 20+8
-			KEY_BLOCK_TOP: 130, // 28+94+8
-			ITEM_BOX_TOP: 192, // 130+54+8
-			TOOL_BOX_TOP: 354, // 192+154+8
-			// background 图片位于project/images文件中
-			GLOBAL_BACKGROUND: "statusBackground.png",
-			LEFTBAR_BACKGROUND: "leftBar.png",
-			RIGHTBAR_BACKGROUND: "rightBar.png",
+		// statusBackground各块儿数据
+		// "xxx": [x, y, w, h]即xxx的左上角x,y的坐标与块儿的宽高
+		// background 图片位于project/images文件中
+		// 横屏4状态属性，H:horizontal
+		const H = { 
+			"viewWidth": 676,
+			"viewHeight": 436,
+			"barWidth": 130,
+			"barHeight": 416,
+			"infobarHeight": 20,
+			"infoBar": [0, 0, 676, 20],
+			"floor": [16, 36, 98, 32],
+			"props": {
+				"hp": [44, 76, 70, 23],
+				"atk": [44, 107, 70, 23],
+				"def": [44, 138, 70, 23],
+				"money": [44, 169, 70, 23]
+			},
+			"skill": [8, 200, 114, 60],
+			"infoWindow": [8, 268, 114, 160],
+			"equips": {
+				"left_top": [554, 36, 74, 36],
+				"left_bottom": [554, 76, 74, 36],
+				"right_top": [632, 36, 37, 36],
+				"right_bottom": [632, 76, 37, 36]
+			},
+			"keys": [554, 128, 114, 48],
+			"constants": [554, 184, 114, 32],
+			"items": [554, 220, 114, 142],
+			"tools": [554, 370, 114, 58],
+			"propsList": ['hp', 'atk', 'def', 'money'],
+			"statusBackground": "statusBackground1.png",
+			"leftBackground": "leftbar.png",
+			"rightBackground": "rightbar.png",
+			"font": {
+				"family": "Verdana",
+				"size": 16,
+				"weight": "bold",
+			},
+			"color": {
+				"text": "#FFFFFF",
+				"background": "#676767",
+				"weapon": "#ff00ff",
+				"shield": "#00ffff",
+				"infoText": "#D1CEFF",
+			}
 		};
+		// 横屏8状态属性
+		const H_8_props = {
+			"props": {
+				"name": [26, 76, 36, 23],
+				"mana": [26, 107, 36, 23],
+				"mdef": [26, 138, 36, 23],
+				"lv": [26, 169, 36, 23],
+				"hp": [86, 76, 36, 23],
+				"atk": [86, 107, 36, 23],
+				"def": [86, 138, 36, 23],
+				"money": [86, 169, 36, 23]
+			},
+			"propsList": ['name', 'mana', 'mdef', 'lv', 'hp', 'atk', 'def', 'money'],
+			// 确保以四个为一组，先垂直绘制，再水平绘制
+			"statusBackground": "statusBackground2.png"
+		}
+		// 竖屏（只有8状态属性，懒得再单弄了）V:vertical
 		const V = {
-			GAMEVIEW_WIDTH: 416,
-			GAMEVIEW_HEIGHT: 636,
-			INFO_BAR_HEIGHT: 18,
-			////// size //////
-			// top
-			TOP_BAR_HEIGHT: 130,
-			TOP_BLOCK_HEIGHT: 114,
-			STATUS_PANEL_WIDTH: 160,
-			KEY_BLOCK_WIDTH: 58,
-			INFO_BLOCK_WIDTH: 87,
-			EQUIP_BLOCK_WIDTH: 87,
-			// bottom
-			BOTTOM_BAR_HEIGHT: 72,
-			BOTTOM_BLOCK_HEIGHT: 64,
-			ITEM_BOX_WIDTH: 264,
-			TOOL_BOX_WIDTH: 128,
-			////// position //////
-			// top
-			TOP_BLOCK_TOP: 8,
-			STATUS_PANEL_LEFT: 0,
-			KEY_BLOCK_LEFT: 160,
-			INFO_BLOCK_LEFT: 226, // 160+58+8
-			EQUIP_BLOCK_LEFT: 321, // 226+87+8
-			// bottom
-			BOTTOM_BLOCK_TOP: 574, // 130+18+416+8
-			ITEM_BOX_LEFT: 8,
-			TOOL_BOX_LEFT: 136, // 128+8
-			// background
-			GLOBAL_BACKGROUND: "statusBackground2.png",
-			TOPBAR_BACKGROUND: "topBar.png",
-			BOTTOMBAR_BACKGROUND: "bottomBar.png",
+			"viewWidth": 416,
+			"viewHeight": 636,
+			"barWidth": 416,
+			"topbarHeight": 130,
+			"bottombarHeight": 72,
+			"infobarHeight": 18,
+			"infoBar": [0, 130, 416, 18],
+			"floor": [16, 16, 32, 98],
+			"props": {
+				"hp": [80, 8, 36, 24],
+				"atk": [80, 38, 36, 24],
+				"def": [80, 68, 36, 24],
+				"money": [80, 98, 36, 24],
+				"name": [140, 8, 36, 24],
+				"mana": [140, 38, 36, 24],
+				"mdef": [140, 68, 36, 24],
+				"lv": [140, 98, 36, 24],
+			},
+			"keys": [182, 8, 48, 114],
+			"infoWindow": [238, 8, 80, 54],
+			"skill": [238, 68, 80, 54],
+			"equips": {
+				"left_top": [326, 8, 26, 54],
+				"left_bottom": [326, 68, 26, 54],
+				"right_top": [356, 8, 52, 54],
+				"right_bottom": [356, 68, 52, 54]
+			},
+			"constants": [8, 572, 50, 56],
+			"items": [62, 572, 242, 56],
+			"tools": [310, 572, 98, 56],
+			"propsList": ['hp', 'atk', 'def', 'money', 'name', 'mana', 'mdef', 'lv'],
+			"statusBackground": "statusBackground_vertical.png",
+			"topBackground": "topbar.png",
+			"bottomBackground": "bottombar.png",
+			"font": {
+				"family": "SimSun",
+				"size": 14,
+				"weight": "bold",
+			},
+			"color": {
+				"text": "#FFFFFF",
+				"background": "#676767",
+				"weapon": "#FFCFAE",
+				"shield": "#D1CEFF",
+				"infoText": "#D1CEFF",
+			}
 		};
+		const STATUS_AREA = core.domStyle.isVertical ? [0, 0, 180, 130] : [0, 20, 130, 180];
 		const SCALE_LIST = [1, 1.25, 1.5, 2, 2.25, 2.5]; // 缩放比
-		const STATUS_LIST = ['hp', 'atk', 'def', 'money']; // 状态栏属性
 		const KEY_LIST = ['yellowKey', 'blueKey', 'redKey'];
-		const TEXT_COLOR = 'white';
-		const STATUS_POPS_GAP = 24;
-		const INFO_BAR_DEFAULT_TEXT = "<H>帮助  <S>保存游戏  <D>读取游戏  <N>重新开始";
+
 		// 下面两行用于绘制itemBox
-		// 因这第一步转发，core.status还未定义，使用core.initStatus，对之后不会造成影响
-		let itemBoxList = Array(16).fill(0);
-		core.initStatus.hero["flags"] = {"itemBoxList": itemBoxList}
+		// let itemBoxList = Array(20).fill(0);
+		// core.initStatus.hero["flags"] = {"itemBoxList": itemBoxList}
 
 		// 创建两层画布，一层为背景层，一层用于绘制UI
 		const outerBackground = document.createElement('canvas');
@@ -1915,25 +1957,14 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		main.dom.outerUI = outerUI;
 		outerBackground.insertAdjacentElement('afterend', outerUI);
 
-		setTimeout(function() {
-			if (main.replayChecking) return;
-			main.canvas.outerUI = outerUI.getContext('2d');
-			// 高清修复状态栏Canvas
-			core.maps._setHDCanvasSize(main.canvas.outerUI,
-				core.domStyle.isVertical ? V.GAMEVIEW_WIDTH : H.GAMEVIEW_WIDTH,
-				core.domStyle.isVertical ? V.GAMEVIEW_HEIGHT : H.GAMEVIEW_HEIGHT
-			);
-		})
-		// 这里要说明一下：
-		// 其一，什么是高清修复？
-		// 		 高清修复是指的有的设备因分辨率过高（同尺寸下能容纳的像素更多），若以原来的缩放会导致其像素密度变小而模糊，
+		main.canvas.outerUI = outerUI.getContext('2d');
+		// 高清修复状态栏Canvas
+		core.maps._setHDCanvasSize(main.canvas.outerUI,
+			core.domStyle.isVertical ? V.viewWidth : H.viewWidth,
+			core.domStyle.isVertical ? V.viewHeight : H.viewHeight
+		);
+		// 高清修复是指的有的设备因分辨率过高（同尺寸下能容纳的像素更多），若以原来的缩放会导致其像素密度变小而模糊，
 		// 因此需要计算设备分辨率再调整总缩放比，再以总缩放比绘制UI，使其像素密度恢复正常。
-		// 其二，为什么要设置setTimeout？
-		// 		 这个说起来有点麻烦，首先在core.js中的276行就是转发函数，而关于图片的加载在第293行，因程序开始会先对插件中的函数进行转发再加载图片，
-		//		 而我们覆写了control.resize函数（就在下面），其中会配合if (core.canvas.outerUI) 判断是否更新背景等图片，
-		// 若不设置setTimeout会导致第一次转发时显示图片undefine，设置后就会使第一次执行转发函数时跳过这一步，并在之后resize时正常显示，
-		// 		 或者在需要先加载图片的_update_xxx中逐一添加 if (!core.material.images.xxx) return;
-
 
 		core.control.resize = function () {
 			if (main.replayChecking) return;
@@ -1944,8 +1975,8 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			const canvasWidth = core.__PIXELS__;
 			const isVertical = clientHeight > clientWidth;
 			core.domStyle.isVertical = isVertical;
-			const totalWidth = isVertical ? V.GAMEVIEW_WIDTH : H.GAMEVIEW_WIDTH;
-			const totalHeight = isVertical ? V.GAMEVIEW_HEIGHT : H.GAMEVIEW_HEIGHT;
+			const totalWidth = isVertical ? V.viewWidth : H.viewWidth;
+			const totalHeight = isVertical ? V.viewHeight : H.viewHeight;
 			// 自适应缩放（无需使用本地存储）
 			const maxRatio = Math.min(clientWidth / totalWidth, clientHeight / totalHeight);
 			let scale;
@@ -1967,10 +1998,10 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			const totalHeightScaled = totalHeight * core.domStyle.scale;
 			const gameDrawBox = isVertical ? {
 				left: 0,
-				top: V.TOP_BAR_HEIGHT + V.INFO_BAR_HEIGHT
+				top: V.topbarHeight + V.infobarHeight
 			} : {
-				left: H.BAR_WIDTH,
-				top: H.INFO_BAR_HEIGHT
+				left: H.barWidth,
+				top: H.infobarHeight
 			};
 
 			const obj = {
@@ -1989,13 +2020,6 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			if (core.status.automaticRoute == null) {
 				core.status.automaticRoute = {};
 			}
-
-			if (core.canvas.outerUI) { // 配合前面setTimout
-				core.ui.statusBar.update() // 每次缩放更新
-			}
-			
-			// core.status.lastPropsDrawn = null;
-			// core.ui.statusBar.infoText = null;
 			
 			core.updateStatusBar();
 		}
@@ -2040,7 +2064,6 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
         core.canvas[cn].canvas.style.width = core.canvas[cn].canvas.width / ratio * core.domStyle.scale + "px";
         core.canvas[cn].canvas.style.height = core.canvas[cn].canvas.height / ratio * core.domStyle.scale + "px";
 			});
-
 			// resize dynamic canvas
 			for (const name in core.dymCanvas) {
 				const ctx = core.dymCanvas[name];
@@ -2051,7 +2074,6 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				canvas.style.left = parseFloat(canvas.getAttribute("_left")) * core.domStyle.scale + "px";
 				canvas.style.top = parseFloat(canvas.getAttribute("_top")) * core.domStyle.scale + "px";
 			}
-
 			// resize next
 			main.dom.next.style.width = main.dom.next.style.height = 5 * core.domStyle.scale + "px";
 			main.dom.next.style.borderBottomWidth = main.dom.next.style.borderRightWidth = 4 * core.domStyle.scale + "px";
@@ -2080,35 +2102,21 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				console.log(ee);
 			}
 		};
-		// 确保进入游戏就能正常显示
-		ui.prototype.closePanel = function () {
-			if (core.status.hero && core.status.hero.flags) {
-					// 清除全部临时变量
-					Object.keys(core.status.hero.flags).forEach(function (name) {
-							if (name.startsWith("@temp@") || /^arg\d+$/.test(name)) {
-									delete core.status.hero.flags[name];
-							}
-					});
-			}
-			this.clearUI();
-			core.ui.statusBar.update(); // 加了这一行
-			core.maps.generateGroundPattern();
-			core.updateStatusBar(true);
-			core.unlockControl();
-			core.status.event.data = null;
-			core.status.event.id = null;
-			core.status.event.selection = null;
-			core.status.event.ui = null;
-			core.status.event.interval = null;
-			// 清除onDownInterval
-			clearInterval(core.interval.onDownInterval);
-			core.interval.onDownInterval = 'tmp';
-		};
+		// 状态栏更新（原functions.js中）
+		core.control.controldata.updateStatusBar = function() {
+			core.ui.statusBar.update();
+			// 下面两行不动
+			// 更新阻激夹域的伤害值
+			core.updateCheckBlock();
+			// updateDamage只能在此处执行！！更新全地图显伤
+			core.updateDamage();
+		}
 
 		class StatusBar {
 			constructor() {
 				this.infoText = null;
 				this.selectedItem = null;
+				this.font = null;
 				this.init()
 			}
 
@@ -2125,47 +2133,49 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 
 			update() {
 				if (main.replayChecking) return;
+				this.font = core.domStyle.isVertical ? 
+				`${V.font.weight} ${V.font.size}px ${V.font.family}` : 
+				`${H.font.weight} ${H.font.size}px ${H.font.family}`;
+
 				this._update_background();
 				this._update_props();
 				this._update_equips();
-				this._update_keys();
-				this._update_tools();
-				this._update_items();
-				this._update_infoBar();
+				// this._update_keys();
+				// this._update_tools();
+				// this._update_items();
+				// this._update_infoBar();
 				// this._update_infoWindow();
 				// this._update_skills();
 			}
 
 			_update_background() {
 				if (main.replayChecking) return;
-				// if (!core.material.images.images) return;
 				const bgctx = main.dom.outerBackground.getContext("2d");
 				const uictx = main.dom.outerUI.getContext("2d");
-
 				// 设置高清Canvas尺寸
-				const width = core.domStyle.isVertical ? V.GAMEVIEW_WIDTH : H.GAMEVIEW_WIDTH;
-				const height = core.domStyle.isVertical ? V.GAMEVIEW_HEIGHT : H.GAMEVIEW_HEIGHT;
+				const width = core.domStyle.isVertical ? V.viewWidth : H.viewWidth;
+				const height = core.domStyle.isVertical ? V.viewHeight : H.viewHeight;
 				core.maps._setHDCanvasSize(bgctx, width, height);
 				core.maps._setHDCanvasSize(uictx, width, height);
 
 				if (core.domStyle.isVertical) {
-					const bg1 = core.material.images.images[V.TOPBAR_BACKGROUND];
-					const bg2 = core.material.images.images[V.BOTTOMBAR_BACKGROUND];
-					const bg3 = core.material.images.images[V.GLOBAL_BACKGROUND];
-					bgctx.drawImage(bg1, 0, 0, V.GAMEVIEW_WIDTH, V.TOP_BAR_HEIGHT);
-					bgctx.drawImage(bg2, 0, V.TOP_BAR_HEIGHT + V.INFO_BAR_HEIGHT + core.__PIXELS__ , V.GAMEVIEW_WIDTH, V.BOTTOM_BAR_HEIGHT);
-					bgctx.globalAlpha = 0.7;
-					bgctx.drawImage(bg3, 0, 0, V.GAMEVIEW_WIDTH, V.GAMEVIEW_HEIGHT);
+					const bg1 = core.material.images.images[V.topBackground];
+					const bg2 = core.material.images.images[V.bottomBackground];
+					const bg3 = core.material.images.images[V.statusBackground];
+					bgctx.drawImage(bg1, 0, 0, V.viewWidth, V.topbarHeight);
+					bgctx.drawImage(bg2, 0, V.viewHeight - V.bottombarHeight , V.viewWidth, V.bottombarHeight);
+					bgctx.globalAlpha = 0.8; // 透明度与顺序相关
+					bgctx.drawImage(bg3, 0, 0, V.viewWidth, V.viewHeight);
 				} else {
-					const bg1 = core.material.images.images[H.LEFTBAR_BACKGROUND];
-					const bg2 = core.material.images.images[H.RIGHTBAR_BACKGROUND];
-					const bg3 = core.material.images.images[H.GLOBAL_BACKGROUND];
-					bgctx.drawImage(bg1, 0, H.INFO_BAR_HEIGHT, H.BAR_WIDTH, H.GAMEVIEW_HEIGHT - H.INFO_BAR_HEIGHT);
-					bgctx.drawImage(bg2, H.BAR_WIDTH + core.__PIXELS__, H.INFO_BAR_HEIGHT, H.BAR_WIDTH, H.GAMEVIEW_HEIGHT - H.INFO_BAR_HEIGHT);
-					bgctx.globalAlpha = 0.7; // 透明度与顺序相关
-					bgctx.drawImage(bg3, 0, H.INFO_BAR_HEIGHT, H.GAMEVIEW_WIDTH, H.GAMEVIEW_HEIGHT - H.INFO_BAR_HEIGHT);
+					const bg1 = core.material.images.images[H.leftBackground];
+					const bg2 = core.material.images.images[H.rightBackground];
+					const bg3 = core.material.images.images[H.statusBackground];
+					bgctx.drawImage(bg1, 0, H.infobarHeight, H.barWidth, H.barHeight);
+					bgctx.drawImage(bg2, H.viewWidth - H.barWidth, H.infobarHeight, H.barWidth, H.barHeight);
+					bgctx.globalAlpha = 0.8;
+					bgctx.drawImage(bg3, 0, 0, H.viewWidth, H.viewHeight);
 
-					bgctx.fillRect(0, 0, H.GAMEVIEW_WIDTH, H.INFO_BAR_HEIGHT);
+					bgctx.fillRect(0, 0, H.viewWidth, H.infobarHeight);
 				}
 				core.setTextAlign('outerUI', 'center');
 			};
@@ -2174,65 +2184,184 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				if (!updatedFloorTitle && core.status.floorId) {
 					updatedFloorTitle = core.status.maps[core.status.floorId].title;
 				}
-
-				const drawStatusList = (baseX, baseY) => {
+				const drawFloorTitle = (floorTitle, floorLoc, textColor) => {
+					let offset;
+					if (core.domStyle.isVertical) { // 竖屏文字垂直显示
+						offset = [16, 18];
+						let title = floorTitle.replace(/\s/g, ""); // 正则表达式移除空格
+						let gap = 24;
+						for (let i = 0; i < title.length; i++) {
+							core.fillBoldText(
+								"outerUI",
+								title[i],
+								floorLoc[0] + offset[0],
+								floorLoc[1] + offset[1] + i * gap,
+								textColor
+							)
+						}
+					} else {
+						offset = [48, 22];
+						core.fillBoldText(
+							"outerUI",
+							floorTitle,
+							floorLoc[0] + offset[0],
+							floorLoc[1] + offset[1],
+							textColor
+						)
+					}
+				}
+				const drawStatusList = (propsList, textColor) => {
 					core.setTextAlign('outerUI', 'right');
-
-					STATUS_LIST.forEach((prop) => {
-						core.status.hero[prop] = Math.round(core.status.hero[prop]);
-						core.fillText("outerUI", core.getRealStatus(prop), baseX, baseY, TEXT_COLOR);
-						baseY += STATUS_POPS_GAP;
-					});
-
+					let rows, cols, loc, deltaX, deltaY, size;
+					// delta为增量，size为图标大小
+					let offset = Array(4);
+					// offset为微调值，分别为icon与text的x与y方向上的偏移
+					if (propsList === V.propsList) { // 避免 V.propsList == H_8_props.propsList
+						rows = 4;
+						cols = 2;
+						loc = [V.props.hp[0], V.props.hp[1]];
+						deltaX = V.props.name[0] - V.props.hp[0];
+						deltaY = V.props.atk[1] - V.props.hp[1];
+						size = 24;
+						offset = [-24, -1, 33, 20]
+					} else if (propsList === H.propsList) { // 横屏4状态
+						rows = 4;
+						cols = 1;
+						loc = [H.props.hp[0], H.props.hp[1]];
+						deltaX = 0;
+						deltaY = H.props.atk[1] - H.props.hp[1];
+						size = 28;
+						offset = [-36, -3, 64, 18]
+					} else if (propsList === H_8_props.propsList) { // 横屏8状态
+						rows = 4;
+						cols = 2;
+						loc = [H_8_props.props.name[0], H_8_props.props.name[1]];
+						deltaX = H.props.hp[0] - H.props.name[0];
+						deltaY = H.props.atk[1] - H.props.hp[1];
+						size = 24;
+						offset = [-24, 0, 23, 36]
+					};
+					for (let col = 0; col < cols; col++) {
+						for (let row = 0; row < rows; row++) {
+							let prop = propsList[col * cols + row];
+							core.status.hero[prop] = Math.round(core.status.hero[prop]);
+							core.drawIcon(
+								"outerUI",
+								prop,
+								loc[0] + col * deltaX + offset[0],
+								loc[1] + row * deltaY + offset[1],
+								size,
+								size
+							);
+							core.fillText(
+								"outerUI",
+								core.getRealStatus(prop),
+								loc[0] + col * deltaX + offset[2],
+								loc[1] + row * deltaY + offset[3],
+								textColor
+							)
+						}
+					}
 					core.setTextAlign('outerUI', 'center');
 				};
-
-				core.setFont("outerUI", "bold 16px Verdana");
-
+				core.setFont("outerUI", this.font);
+				core.clearMap("outerUI",
+					STATUS_AREA[0],
+					STATUS_AREA[1],
+					STATUS_AREA[2],
+					STATUS_AREA[3]
+				);
 				if (core.domStyle.isVertical) {
-					core.clearMap("outerUI", 8, 0, 150, 120);
 					if (updatedFloorTitle) {
-						core.fillBoldText("outerUI", updatedFloorTitle, 54, 22, TEXT_COLOR);
+						drawFloorTitle(updatedFloorTitle, [V.floor[0], V.floor[1]], V.color.text)
 					}
-					drawStatusList(96, 46);
+					drawStatusList(V.propsList, V.color.text);
 				} else {
-					core.clearMap("outerUI", 8, 0, 120, 150);
 					if (updatedFloorTitle) {
-						core.fillBoldText("outerUI", updatedFloorTitle, 64, 62, TEXT_COLOR);
+						drawFloorTitle(updatedFloorTitle, [H.floor[0], H.floor[1]], H.color.text)
 					}
-					drawStatusList(110, 93);
+					drawStatusList(H.propsList, H.color.text);
+					// 修改这里的H.propsList为H_8_props.propsList即可切换（确保是对应的statusBackground）
 				}
 			};
 
 			_update_equips() {
-				core.setFont("outerUI", 'bold 16px Verdana');
-				const drawEquip = (baseX, baseY, id, color, back) => {
-					if (core.domStyle.isVertical) {
-						if (!id) core.fillText("outerUI", back, baseX + 42, baseY + 48, color);
-						else {
-							core.fillText("outerUI", core.material.items[id].name, baseX + 42, baseY + 48, color);
-							const icon = core.material.icons.items[id];
-							core.drawImage('outerUI', core.material.images.items, 0, 32 * icon, 32, 32, baseX + 24, baseY - 5, 32, 32);
-						}
-					} else {
-						if (!id) core.fillBoldText("outerUI", back, baseX + 85, baseY + 11, color);
-						else {
-							core.fillText("outerUI", core.material.items[id].name, baseX + 85, baseY + 11, color);
-							var icon = core.material.icons.items[id];
-							core.drawImage('outerUI', core.material.images.items, 0, 32 * icon, 32, 32, baseX + 2, baseY - 9, 32, 32);
+				let isVertical = core.domStyle.isVertical;
+				const drawEquip = (iconLoc, textLoc, id, color, back) => {
+					// 分别为图标位置，文本位置，武器id，文本颜色，当没有武器时返回
+					core.setTextAlign('outerUI', 'center');
+					let offset = Array(4);
+					offset = isVertical ? [3.5, 4, 12, 17] : [4, 4, 38, 25];
+					if (!id) {
+						core.fillText(
+							"outerUI",
+							back,
+							textLoc[0] + offset[2],
+							textLoc[1] + offset[3],
+							color
+						);
+					}
+					else {
+						let name = core.material.items[id].name;
+						let size = isVertical ? 42 : 28;
+						core.drawIcon(
+							"outerUI",
+							id,
+							iconLoc[0] + offset[0],
+							iconLoc[1] + offset[1],
+							size,
+							size
+						);
+						if (isVertical) {
+							// 竖屏文字垂直显示
+							let gap;
+							if (name.length == 2) gap = 30;
+							else if (name.length == 3) gap = 16;
+							// 如有需要自行设置
+							for (let i = 0; i < name.length; i++) {
+								core.fillText(
+									"outerUI",
+									name[i],
+									textLoc[0] + offset[2],
+									textLoc[1] + offset[3] + i * gap,
+									color
+								);
+							}
+						} else{
+							core.fillText(
+								"outerUI",
+								name,
+								textLoc[0] + offset[2],
+								textLoc[1] + offset[3],
+								color
+							);
 						}
 					}
 				};
 
-				if (core.domStyle.isVertical) {
-					core.clearMap("outerUI", V.EQUIP_BLOCK_LEFT, V.TOP_BLOCK_TOP, 86, 120);
-					drawEquip(V.EQUIP_BLOCK_LEFT, V.TOP_BLOCK_TOP + 10, core.getFlag("nowWeapon"), "#FFCFAE", "无武器");
-					drawEquip(V.EQUIP_BLOCK_LEFT, V.TOP_BLOCK_TOP + 75, core.getFlag("nowShield"), "#D1CEFF", "无防具");
-				} else {
-					core.clearMap("outerUI", H.RIGHT_BLOCK_LEFT, H.EQUIP_BLOCK_TOP, 120, 86);
-					drawEquip(H.RIGHT_BLOCK_LEFT, H.EQUIP_BLOCK_TOP + 8, core.getFlag("nowWeapon"), "#FFCFAE", "无武器");
-					drawEquip(H.RIGHT_BLOCK_LEFT, H.EQUIP_BLOCK_TOP + 55, core.getFlag("nowShield"), "#D1CEFF", "无防具");
-				}
+				let left_top = isVertical ? V.equips.left_top : H.equips.left_top,
+				right_top = isVertical ? V.equips.right_top : H.equips.right_top,
+				left_bottom = isVertical ? V.equips.left_bottom : H.equips.left_bottom,
+				right_bottom = isVertical ? V.equips.right_bottom : H.equips.right_bottom;
+
+				let textLoc_1 = [left_top[0], left_top[1]],
+				iconLoc_1 = [right_top[0], right_top[1]],
+				textLoc_2 = [left_bottom[0], left_bottom[1]],
+				iconLoc_2 = [right_bottom[0], right_bottom[1]];
+
+				let weaponColor = isVertical ? V.color.weapon : H.color.weapon,
+				shieldColor = isVertical ? V.color.shield : H.color.shield;
+
+				core.setFont("outerUI", this.font);
+				core.clearMap("outerUI",
+					left_top[0],
+					left_top[1],
+					right_bottom[0] - left_top[0],
+					right_bottom[1] - left_top[1]
+				);
+				// 记得去添加flag并为装备的itemEffect中setFlag(...)
+				drawEquip(iconLoc_1, textLoc_1, core.getFlag("nowWeapon"), weaponColor, "无");
+				drawEquip(iconLoc_2, textLoc_2, core.getFlag("nowShield"), shieldColor, "无");
 			};
 
 			_update_keys() {
@@ -2250,7 +2379,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 							this.drawKey(KEY_LIST[i], baseX + delta, baseY);
 						}
 
-						core.setFont("outerUI", 'bold 16px Verdana');
+						core.setFont("outerUI", this.font);
 						core.setTextAlign("outerUI", "center");
 						if (core.domStyle.isVertical) {
 							core.fillBoldText("outerUI", todraw[i], baseX + 16, baseY + 116 + delta, "white");
@@ -2353,7 +2482,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			// 			const icon = core.material.icons.items[itemId];
 			// 			const item = core.material.items[itemId];
 			// 			core.fillText("outerUI", item.name,
-			// 				CONSTANTS.INFO_BLOCK_LEFT_VERTICAL + 64, CONSTANTS.INFO_BLOCK_TOP_VERTICAL + 22, CONSTANTS.INFO_TEXT_COLOR, `${CONSTANTS.FONT_SIZE_NORMAL}px ${CONSTANTS.FONT_FAMILY}`);
+			// 				CONSTANTS.INFO_BLOCK_LEFT_VERTICAL + 64, CONSTANTS.INFO_BLOCK_TOP_VERTICAL + 22, CONSTANTS.INFO_TEXT_COLOR, `${CONSTANTS.font_SIZE_NORMAL}px ${CONSTANTS.font_FAMILY}`);
 			// 			core.drawImage('outerUI', core.material.images.items, 0, 32 * icon, 32, 32,
 			// 				CONSTANTS.INFO_BLOCK_LEFT_VERTICAL + 128, CONSTANTS.INFO_BLOCK_TOP_VERTICAL + 2, 32, 32);
 			// 			core.ui.drawTextContent("outerUI", item.text, {
@@ -2368,7 +2497,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			// 		core.clearMap("outerUI", CONSTANTS.INFO_BLOCK_LEFT, CONSTANTS.INFO_BLOCK_TOP, CONSTANTS.INFO_BLOCK_WIDTH, CONSTANTS.INFO_BLOCK_HEIGHT);
 			// 		if (this.selectedItem) {
 			// 			const icon = core.material.icons.items[itemId];
-			// 			core.fillText("outerUI", core.material.items[itemId].name, CONSTANTS.INFO_BLOCK_LEFT + 35, CONSTANTS.INFO_BLOCK_TOP + 25, CONSTANTS.INFO_TEXT_COLOR, `${CONSTANTS.FONT_SIZE_NORMAL}px ${CONSTANTS.FONT_FAMILY}`);
+			// 			core.fillText("outerUI", core.material.items[itemId].name, CONSTANTS.INFO_BLOCK_LEFT + 35, CONSTANTS.INFO_BLOCK_TOP + 25, CONSTANTS.INFO_TEXT_COLOR, `${CONSTANTS.font_SIZE_NORMAL}px ${CONSTANTS.font_FAMILY}`);
 			// 			core.drawImage('outerUI', core.material.images.items, 0, 32 * icon, 32, 32,
 			// 				CONSTANTS.INFO_BLOCK_LEFT + 70, CONSTANTS.INFO_BLOCK_TOP + 4, 32, 32);
 			// 			core.ui.drawTextContent("outerUI", core.material.items[itemId].text, {
@@ -2395,8 +2524,8 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				core.setTextAlign('outerUI', 'left');
 				let text = this.infoText;
 				if (!text) text = INFO_BAR_DEFAULT_TEXT;
-				const fontSize = core.domStyle.isVertical ? "bold 14px Verdana" : "bold 16px Verdana";
-				core.setFont("outerUI", fontSize);
+				// const fontSize = core.domStyle.isVertical ? "bold 14px Verdana" : "bold 16px Verdana";
+				core.setFont("outerUI", this.font);
 				
 				if (core.domStyle.isVertical) {
 					core.clearMap("outerUI", 0, V.TOP_BAR_HEIGHT, V.GAMEVIEW_WIDTH, V.INFO_BAR_HEIGHT);

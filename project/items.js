@@ -140,7 +140,7 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 				"atk": 0
 			}
 		},
-		"itemEffect": "core.status.hero.atk += 0",
+		"itemEffect": "core.status.hero.atk += 0;core.setFlag('nowWeapon', 'sword0')",
 		"itemEffectTip": "，攻击+0"
 	},
 	"sword1": {
@@ -154,8 +154,9 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 				"atk": 10
 			}
 		},
-		"itemEffect": "core.status.hero.atk += 10",
-		"itemEffectTip": "，攻击+10"
+		"itemEffect": "core.status.hero.atk += 10;core.setFlag('nowWeapon', 'sword1')",
+		"itemEffectTip": "，攻击+10",
+		"canUseItemEffect": "true"
 	},
 	"sword2": {
 		"cls": "items",
@@ -168,7 +169,7 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 				"atk": 20
 			}
 		},
-		"itemEffect": "core.status.hero.atk += 20",
+		"itemEffect": "core.status.hero.atk += 20;core.setFlag('nowWeapon', 'sword2')",
 		"itemEffectTip": "，攻击+20"
 	},
 	"sword3": {
@@ -182,7 +183,7 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 				"atk": 40
 			}
 		},
-		"itemEffect": "core.status.hero.atk += 40",
+		"itemEffect": "core.status.hero.atk += 40;core.setFlag('nowWeapon', 'sword3')",
 		"itemEffectTip": "，攻击+40"
 	},
 	"sword4": {
@@ -196,7 +197,7 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 				"atk": 80
 			}
 		},
-		"itemEffect": "core.status.hero.atk += 80",
+		"itemEffect": "core.status.hero.atk += 80;core.setFlag('nowWeapon', 'sword4')",
 		"itemEffectTip": "，攻击+80"
 	},
 	"sword5": {
@@ -210,7 +211,7 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 				"atk": 160
 			}
 		},
-		"itemEffect": "core.status.hero.atk += 100",
+		"itemEffect": "core.status.hero.atk += 100;core.setFlag('nowWeapon', 'sword5')",
 		"itemEffectTip": "，攻击+100"
 	},
 	"shield0": {
@@ -223,7 +224,7 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 				"def": 0
 			}
 		},
-		"itemEffect": "core.status.hero.def += 0",
+		"itemEffect": "core.status.hero.def += 0;core.setFlag('nowShield', 'shield0')",
 		"itemEffectTip": "，防御+0"
 	},
 	"shield1": {
@@ -236,7 +237,7 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 				"def": 10
 			}
 		},
-		"itemEffect": "core.status.hero.def += 10",
+		"itemEffect": "core.status.hero.def += 10;core.setFlag('nowShield', 'shield1')",
 		"itemEffectTip": "，防御+10"
 	},
 	"shield2": {
@@ -249,7 +250,7 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 				"def": 20
 			}
 		},
-		"itemEffect": "core.status.hero.def += 20",
+		"itemEffect": "core.status.hero.def += 20;core.setFlag('nowShield', 'shield2')",
 		"itemEffectTip": "，防御+20"
 	},
 	"shield3": {
@@ -262,7 +263,7 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 				"def": 40
 			}
 		},
-		"itemEffect": "core.status.hero.def += 40",
+		"itemEffect": "core.status.hero.def += 40;core.setFlag('nowShield', 'shield3')",
 		"itemEffectTip": "，防御+40"
 	},
 	"shield4": {
@@ -275,7 +276,7 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 				"def": 80
 			}
 		},
-		"itemEffect": "core.status.hero.def += 80",
+		"itemEffect": "core.status.hero.def += 80;core.setFlag('nowShield', 'shield4')",
 		"itemEffectTip": "，防御+80"
 	},
 	"shield5": {
@@ -289,7 +290,7 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 				"mdef": 100
 			}
 		},
-		"itemEffect": "core.status.hero.def += 100;core.status.hero.mdef += 100",
+		"itemEffect": "core.status.hero.def += 100;core.status.hero.mdef += 100;core.setFlag('nowShield', 'shield1')",
 		"itemEffectTip": "，防御+100，护盾+100"
 	},
 	"superPotion": {
