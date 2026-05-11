@@ -116,14 +116,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"floorChangingStyle": "background-color: black; color: white",
 			"font": "Verdana"
 		},
-		"splitImages": [
-			{
-				"name": "dragon.png",
-				"width": 384,
-				"height": 96,
-				"prefix": "dragon_"
-			}
-		]
+		"splitImages": []
 	},
 	"firstData": {
 		"title": "我的魔塔",
@@ -155,7 +148,9 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 				"x": 6,
 				"y": 11
 			},
-			"flags": {},
+			"flags": {
+				"itemBox": null
+			},
 			"followers": [],
 			"steps": 0
 		},

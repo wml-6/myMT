@@ -112,8 +112,8 @@ loader.prototype._loadMaterials_afterLoad = function () {
     for (var key in core.statusBar.icons) {
         if (typeof core.statusBar.icons[key] == 'number') {
             core.statusBar.icons[key] = images[core.statusBar.icons[key]];
-            if (core.statusBar.image[key] != null)
-                core.statusBar.image[key].src = core.statusBar.icons[key].src;
+            // if (core.statusBar.image[key] != null) 
+            //     core.statusBar.image[key].src = core.statusBar.icons[key].src;
         }
     }
 }

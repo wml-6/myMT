@@ -1849,7 +1849,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				"right_bottom": [632, 76, 37, 36]
 			},
 			"keys": [554, 128, 114, 48],
-			"constants": [554, 184, 114, 32],
+			"usefulConstants": [554, 184, 114, 32],
 			"items": [554, 220, 114, 142],
 			"tools": [554, 370, 114, 58],
 			"propsList": ['hp', 'atk', 'def', 'money'],
@@ -1867,7 +1867,8 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				"weapon": "#ff00ff",
 				"shield": "#00ffff",
 				"infoText": "#D1CEFF",
-			}
+			},
+			"globalAlpha": 0.8
 		};
 		// 横屏8状态属性
 		const H_8_props = {
@@ -1914,7 +1915,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				"right_top": [356, 8, 52, 54],
 				"right_bottom": [356, 68, 52, 54]
 			},
-			"constants": [8, 572, 50, 56],
+			"usefulConstants": [8, 572, 50, 56],
 			"items": [62, 572, 242, 56],
 			"tools": [310, 572, 98, 56],
 			"propsList": ['hp', 'atk', 'def', 'money', 'name', 'mana', 'mdef', 'lv'],
@@ -1932,15 +1933,13 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				"weapon": "#FFCFAE",
 				"shield": "#D1CEFF",
 				"infoText": "#D1CEFF",
-			}
+			},
+			"globalAlpha": 0.8
 		};
 		const STATUS_AREA = core.domStyle.isVertical ? [0, 0, 180, 130] : [0, 20, 130, 180];
 		const SCALE_LIST = [1, 1.25, 1.5, 2, 2.25, 2.5]; // 缩放比
-		const KEY_LIST = ['yellowKey', 'blueKey', 'redKey'];
-
-		// 下面两行用于绘制itemBox
-		// let itemBoxList = Array(20).fill(0);
-		// core.initStatus.hero["flags"] = {"itemBoxList": itemBoxList}
+		const KEY_LIST = ['redKey', 'blueKey', 'yellowKey'];
+		const KEY_COLOR_LIST = ['red', 'blue', 'yellow'];
 
 		// 创建两层画布，一层为背景层，一层用于绘制UI
 		const outerBackground = document.createElement('canvas');
@@ -2079,44 +2078,17 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			main.dom.next.style.borderBottomWidth = main.dom.next.style.borderRightWidth = 4 * core.domStyle.scale + "px";
 		};
 
-		// 一些修复
-		// 鼠标点击gameCanvas时位置修复
-		actions.prototype._getClickLoc = function (x, y) {
-			let size = 32 * core.domStyle.scale;
-			let left = main.dom.gameDraw.offsetLeft + main.dom.gameGroup.offsetLeft;
-			let top = main.dom.gameDraw.offsetTop + main.dom.gameGroup.offsetTop;
-			let loc = { 'x': Math.max(x - left, 0), 'y': Math.max(y - top, 0), 'size': size };
-			return loc;
-		};
-		// outerUI点击事件
-		outerUI.onclick = function (e) {
-			try {
-				e.preventDefault();
-				if (!core.isPlaying()) return false;
-				const left = core.dom.gameGroup.offsetLeft;
-				const top = core.dom.gameGroup.offsetTop;
-				const px = parseInt((e.clientX - left) / core.domStyle.scale);
-				const py = parseInt((e.clientY - top) / core.domStyle.scale);
-				core.ui.statusBar.onclick(px, py); // 在下面class StatusBar中定义
-			} catch (ee) {
-				console.log(ee);
-			}
-		};
-		// 状态栏更新（原functions.js中）
-		core.control.controldata.updateStatusBar = function() {
-			core.ui.statusBar.update();
-			// 下面两行不动
-			// 更新阻激夹域的伤害值
-			core.updateCheckBlock();
-			// updateDamage只能在此处执行！！更新全地图显伤
-			core.updateDamage();
-		}
+		// 一些函数的覆写（具体内容移步至override）
+		// 鼠标点击gameCanvas时位置修复 actions.prototype._getClickLoc
+		// 状态栏更新（原functions.js中）core.control.controldata.updateStatusBar
+		// 清除原工具栏（避免影响后面）core.control._updateStatusBar_setToolboxIcon
 
 		class StatusBar {
 			constructor() {
 				this.infoText = null;
 				this.selectedItem = null;
-				this.font = null;
+				this.fontStyle = null;
+				this.isVertical = false;
 				this.init()
 			}
 
@@ -2129,42 +2101,59 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					[core.triggerReplay, core.stopReplay, core.rewindReplay],
 					[core.speedDownReplay, core.speedUpReplay, core.control._replay_SL]
 				];
+				
 			}
 
 			update() {
 				if (main.replayChecking) return;
-				this.font = core.domStyle.isVertical ? 
-				`${V.font.weight} ${V.font.size}px ${V.font.family}` : 
-				`${H.font.weight} ${H.font.size}px ${H.font.family}`;
-
+				// 一些update中的全局变量，方便之后使用
+				this.isVertical = core.domStyle.isVertical;
+				this.fontStyle = this.isVertical ? 
+					`${V.font.weight} ${V.font.size}px ${V.font.family}`: 
+					`${H.font.weight} ${H.font.size}px ${H.font.family}`;
+				
+				// 各种更新
 				this._update_background();
 				this._update_props();
 				this._update_equips();
-				// this._update_keys();
-				// this._update_tools();
-				// this._update_items();
+				this._update_keys();
+				this._update_tools();
+				this._update_usefulConstants();
+				this._update_items();
 				// this._update_infoBar();
 				// this._update_infoWindow();
 				// this._update_skills();
-			}
+
+				// 代码说明：思路是将PS中的选区变换的四个值以数组的形式作为数据写在前面[x,y,w,h]，
+				// _updat_xxx中先以前面数据为输入的参数写drawXxx()的绘图逻辑，其中设置以下变量：
+				// 		delta = Array(2), delta[0]、delta[1]分别为需要绘制多行多列的x轴与y轴的增量，
+				//		offset = Array(x)，x=2时为图标在x轴与y轴上的偏移；x=4时，offset[2]与offset[3]分别为文本在x，y轴上的偏移
+				//		size，图标大小（默认宽高相等，如有变化自行修改）
+				// 绘图结束，根据isVertical判断之后传入的实参数据；
+				// 然后设置字体样式、文本对齐（有的视情况写入drawXxx函数中），清除画布；
+				// 最后将自动判断后的实参传入drawXxx函数。
+				// 除了特殊需求，基本上只需要调整以上数据即可
+
+				// 注意其中有变量与功能在后面的override中实现的
+			};
 
 			_update_background() {
 				if (main.replayChecking) return;
 				const bgctx = main.dom.outerBackground.getContext("2d");
 				const uictx = main.dom.outerUI.getContext("2d");
 				// 设置高清Canvas尺寸
-				const width = core.domStyle.isVertical ? V.viewWidth : H.viewWidth;
-				const height = core.domStyle.isVertical ? V.viewHeight : H.viewHeight;
+				const width = this.isVertical ? V.viewWidth : H.viewWidth;
+				const height = this.isVertical ? V.viewHeight : H.viewHeight;
 				core.maps._setHDCanvasSize(bgctx, width, height);
 				core.maps._setHDCanvasSize(uictx, width, height);
-
-				if (core.domStyle.isVertical) {
+				let globalAlpha = this.isVertical ? V.globalAlpha : H.globalAlpha;
+				if (this.isVertical) {
 					const bg1 = core.material.images.images[V.topBackground];
 					const bg2 = core.material.images.images[V.bottomBackground];
 					const bg3 = core.material.images.images[V.statusBackground];
 					bgctx.drawImage(bg1, 0, 0, V.viewWidth, V.topbarHeight);
 					bgctx.drawImage(bg2, 0, V.viewHeight - V.bottombarHeight , V.viewWidth, V.bottombarHeight);
-					bgctx.globalAlpha = 0.8; // 透明度与顺序相关
+					bgctx.globalAlpha = globalAlpha; // 透明度与图层顺序相关
 					bgctx.drawImage(bg3, 0, 0, V.viewWidth, V.viewHeight);
 				} else {
 					const bg1 = core.material.images.images[H.leftBackground];
@@ -2172,10 +2161,10 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					const bg3 = core.material.images.images[H.statusBackground];
 					bgctx.drawImage(bg1, 0, H.infobarHeight, H.barWidth, H.barHeight);
 					bgctx.drawImage(bg2, H.viewWidth - H.barWidth, H.infobarHeight, H.barWidth, H.barHeight);
-					bgctx.globalAlpha = 0.8;
+					bgctx.globalAlpha = globalAlpha;
 					bgctx.drawImage(bg3, 0, 0, H.viewWidth, H.viewHeight);
 
-					bgctx.fillRect(0, 0, H.viewWidth, H.infobarHeight);
+					bgctx.fillRect(0, 0, H.viewWidth, H.infobarHeight); // 顶部info，可注释掉
 				}
 				core.setTextAlign('outerUI', 'center');
 			};
@@ -2186,8 +2175,8 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				}
 				const drawFloorTitle = (floorTitle, floorLoc, textColor) => {
 					let offset;
-					if (core.domStyle.isVertical) { // 竖屏文字垂直显示
-						offset = [16, 18];
+					if (this.isVertical) { // 竖屏文字垂直显示
+						offset = [16, 18]; // x，y轴上的偏移
 						let title = floorTitle.replace(/\s/g, ""); // 正则表达式移除空格
 						let gap = 24;
 						for (let i = 0; i < title.length; i++) {
@@ -2212,32 +2201,31 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				}
 				const drawStatusList = (propsList, textColor) => {
 					core.setTextAlign('outerUI', 'right');
-					let rows, cols, loc, deltaX, deltaY, size;
-					// delta为增量，size为图标大小
-					let offset = Array(4);
-					// offset为微调值，分别为icon与text的x与y方向上的偏移
+					let rows, cols, loc, delta, size, offset;
+					delta = Array(2);
+					offset = Array(4);
 					if (propsList === V.propsList) { // 避免 V.propsList == H_8_props.propsList
 						rows = 4;
 						cols = 2;
 						loc = [V.props.hp[0], V.props.hp[1]];
-						deltaX = V.props.name[0] - V.props.hp[0];
-						deltaY = V.props.atk[1] - V.props.hp[1];
+						delta[0] = V.props.name[0] - V.props.hp[0];
+						delta[1] = V.props.atk[1] - V.props.hp[1];
 						size = 24;
 						offset = [-24, -1, 33, 20]
 					} else if (propsList === H.propsList) { // 横屏4状态
 						rows = 4;
 						cols = 1;
 						loc = [H.props.hp[0], H.props.hp[1]];
-						deltaX = 0;
-						deltaY = H.props.atk[1] - H.props.hp[1];
+						delta[0] = 0;
+						delta[1] = H.props.atk[1] - H.props.hp[1];
 						size = 28;
 						offset = [-36, -3, 64, 18]
 					} else if (propsList === H_8_props.propsList) { // 横屏8状态
 						rows = 4;
 						cols = 2;
 						loc = [H_8_props.props.name[0], H_8_props.props.name[1]];
-						deltaX = H.props.hp[0] - H.props.name[0];
-						deltaY = H.props.atk[1] - H.props.hp[1];
+						delta[0] = H.props.hp[0] - H.props.name[0];
+						delta[1] = H.props.atk[1] - H.props.hp[1];
 						size = 24;
 						offset = [-24, 0, 23, 36]
 					};
@@ -2248,30 +2236,30 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 							core.drawIcon(
 								"outerUI",
 								prop,
-								loc[0] + col * deltaX + offset[0],
-								loc[1] + row * deltaY + offset[1],
+								loc[0] + col * delta[0] + offset[0],
+								loc[1] + row * delta[1] + offset[1],
 								size,
 								size
 							);
 							core.fillText(
 								"outerUI",
 								core.getRealStatus(prop),
-								loc[0] + col * deltaX + offset[2],
-								loc[1] + row * deltaY + offset[3],
+								loc[0] + col * delta[0] + offset[2],
+								loc[1] + row * delta[1] + offset[3],
 								textColor
 							)
 						}
 					}
 					core.setTextAlign('outerUI', 'center');
 				};
-				core.setFont("outerUI", this.font);
+				core.setFont("outerUI", this.fontStyle);
 				core.clearMap("outerUI",
 					STATUS_AREA[0],
 					STATUS_AREA[1],
 					STATUS_AREA[2],
 					STATUS_AREA[3]
 				);
-				if (core.domStyle.isVertical) {
+				if (this.isVertical) {
 					if (updatedFloorTitle) {
 						drawFloorTitle(updatedFloorTitle, [V.floor[0], V.floor[1]], V.color.text)
 					}
@@ -2286,12 +2274,11 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			};
 
 			_update_equips() {
-				let isVertical = core.domStyle.isVertical;
 				const drawEquip = (iconLoc, textLoc, id, color, back) => {
 					// 分别为图标位置，文本位置，武器id，文本颜色，当没有武器时返回
 					core.setTextAlign('outerUI', 'center');
 					let offset = Array(4);
-					offset = isVertical ? [3.5, 4, 12, 17] : [4, 4, 38, 25];
+					offset = this.isVertical ? [3.5, 4, 12, 17] : [4, 4, 38, 25];
 					if (!id) {
 						core.fillText(
 							"outerUI",
@@ -2303,7 +2290,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					}
 					else {
 						let name = core.material.items[id].name;
-						let size = isVertical ? 42 : 28;
+						let size = this.isVertical ? 42 : 28;
 						core.drawIcon(
 							"outerUI",
 							id,
@@ -2312,7 +2299,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 							size,
 							size
 						);
-						if (isVertical) {
+						if (this.isVertical) {
 							// 竖屏文字垂直显示
 							let gap;
 							if (name.length == 2) gap = 30;
@@ -2339,62 +2326,75 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					}
 				};
 
-				let left_top = isVertical ? V.equips.left_top : H.equips.left_top,
-				right_top = isVertical ? V.equips.right_top : H.equips.right_top,
-				left_bottom = isVertical ? V.equips.left_bottom : H.equips.left_bottom,
-				right_bottom = isVertical ? V.equips.right_bottom : H.equips.right_bottom;
+				const left_top = this.isVertical ? V.equips.left_top : H.equips.left_top,
+				right_top = this.isVertical ? V.equips.right_top : H.equips.right_top,
+				left_bottom = this.isVertical ? V.equips.left_bottom : H.equips.left_bottom,
+				right_bottom = this.isVertical ? V.equips.right_bottom : H.equips.right_bottom;
 
-				let textLoc_1 = [left_top[0], left_top[1]],
+				const textLoc_1 = [left_top[0], left_top[1]],
 				iconLoc_1 = [right_top[0], right_top[1]],
 				textLoc_2 = [left_bottom[0], left_bottom[1]],
 				iconLoc_2 = [right_bottom[0], right_bottom[1]];
 
-				let weaponColor = isVertical ? V.color.weapon : H.color.weapon,
-				shieldColor = isVertical ? V.color.shield : H.color.shield;
+				const weaponColor = this.isVertical ? V.color.weapon : H.color.weapon,
+				shieldColor = this.isVertical ? V.color.shield : H.color.shield;
 
-				core.setFont("outerUI", this.font);
+				// 见override中的events.prototype.getItem
+				const nowWeapon = core.status.hero.equipment[0];
+				const nowShield = core.status.hero.equipment[1];
+
+				core.setFont("outerUI", this.fontStyle);
 				core.clearMap("outerUI",
 					left_top[0],
 					left_top[1],
 					right_bottom[0] - left_top[0],
 					right_bottom[1] - left_top[1]
 				);
-				// 记得去添加flag并为装备的itemEffect中setFlag(...)
-				drawEquip(iconLoc_1, textLoc_1, core.getFlag("nowWeapon"), weaponColor, "无");
-				drawEquip(iconLoc_2, textLoc_2, core.getFlag("nowShield"), shieldColor, "无");
+				
+				drawEquip(iconLoc_1, textLoc_1, nowWeapon, weaponColor, "无");
+				drawEquip(iconLoc_2, textLoc_2, nowShield, shieldColor, "无");
 			};
 
 			_update_keys() {
-				const drawKeyList = (baseX, baseY) => {
-					const todraw = [];
+				const drawKeyList = (loc, colorList) => {
+					let delta = Array(2), offset = Array(4);
+
+					const keyNumber = [];
 					KEY_LIST.forEach((key, i) => {
-						todraw[i] = core.itemCount(key);
+						keyNumber[i] = core.itemCount(key);
 					});
 
 					for (let i = 0; i < KEY_LIST.length; i++) {
-						let delta = i * 32;
-						if (core.domStyle.isVertical) {
-							this.drawKey(KEY_LIST[i], baseX + 16, baseY + delta - 16);
-						} else {
-							this.drawKey(KEY_LIST[i], baseX + delta, baseY);
-						}
-
-						core.setFont("outerUI", this.font);
+						delta = this.isVertical ? [0, 32] : [32, 0];
+						offset = this.isVertical ? [8, 18, 34, 32] : [19, 8, 24, 42];
+						this.drawKey(
+							KEY_LIST[i],
+							loc[0] + i * delta[0] + offset[0],
+							loc[1] + i * delta[1] + offset[1],
+						);
 						core.setTextAlign("outerUI", "center");
-						if (core.domStyle.isVertical) {
-							core.fillBoldText("outerUI", todraw[i], baseX + 16, baseY + 116 + delta, "white");
-						} else {
-							core.fillBoldText("outerUI", todraw[i], baseX + delta + 5, baseY + 32, "white");
-						}
+						core.setFont(
+							"outerUI", 
+							this.isVertical ? "bold 18px SimSun" : "bold 16px SimSun"
+						);
+						core.fillBoldText(
+							"outerUI",
+							`${keyNumber[i]}`, // 可以在数字前面加乘号
+							loc[0] + i * delta[0] + offset[2],
+							loc[1] + i * delta[1] + offset[3],
+							colorList[i]
+						)
 					}
 				};
-				if (core.domStyle.isVertical) {
-					core.clearMap("outerUI", V.KEY_BLOCK_LEFT, V.TOP_BLOCK_TOP, 58, 120);
-					drawKeyList(V.KEY_BLOCK_LEFT + 8, V.TOP_BLOCK_TOP + 8);
-				} else {
-					core.clearMap("outerUI", H.RIGHT_BLOCK_LEFT, H.KEY_BLOCK_TOP, 120, 48);
-					drawKeyList(H.RIGHT_BLOCK_LEFT + 16, H.KEY_BLOCK_TOP + 4);
-				}
+				const keyBlock = this.isVertical ? V.keys : H.keys;
+				core.clearMap(
+					"outerUI",
+					keyBlock[0],
+					keyBlock[1],
+					keyBlock[2],
+					keyBlock[3]
+				);
+				drawKeyList([keyBlock[0], keyBlock[1]], KEY_COLOR_LIST);
 			};
 			drawKey(key, x, y) {
 				let sx = 3, sy = 0;
@@ -2404,71 +2404,143 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					sy += 16;
 				}
 				core.drawImage("outerUI", "keys.png", sx, sy, 10, 16, x, y, 10, 16);
+				// 这里看keys.png放在project/images，
+				// 如果放在materials/icons.png中，请将"keys.png"改成core.statusBar.icons.keys（命名为keys）
 			};
 
 			_update_tools() {
 				const tools = core.isReplaying() ? [
-					[core.status.replay.pausing ? "play" : "pause", "stop", "rewind"],
-					["speedDown", "speedUp", "save"],
+					[core.status.replay.pausing ? "play" : "pause", "stop", "speedDown", "speedUp"],
+					["rewind", "save", "load", "settings"],
 				] : [
 					["shop", "back", "forward", "keyboard"],
-					["settings", "save", "load", "pack"],
+					["settings", "save", "load", "bag"],
 				];
-				if (core.domStyle.isVertical) {
-					core.clearMap("outerUI", V.TOOL_BOX_LEFT, V.BOTTOM_BLOCK_TOP, 128, 64);
-					for (let i = 0; i < tools.length; i++) {
-						for (let j = 0; j < tools[i].length; j++) {
+
+				const drawTools = (loc) => {
+					let delta = Array(2), offset = Array(2), size;
+					delta = this.isVertical ? [24, 24] : [28, 28];
+					offset = this.isVertical ? [1, 4] : [1, 1];
+					size = this.isVertical ? 24 : 28;
+					for (let row = 0; row < tools.length; row++) {
+						for (let col = 0; col < tools[row].length; col++) {
 							core.drawIcon(
 								"outerUI",
-								tools[i][j],
-								V.TOOL_BOX_LEFT + j * 28,
-								V.BOTTOM_BLOCK_TOP + i * 28,
-								28,
-								28
-							);
+								tools[row][col],
+								loc[0] + col * delta[0] + offset[0],
+								loc[1] + row * delta[1] + offset[1],
+								size,
+								size
+							)
 						}
 					}
-				} else {
-					core.clearMap("outerUI", H.RIGHT_BLOCK_LEFT, H.TOOL_BOX_TOP, 128, 64);
-					for (let i = 0; i < tools.length; i++) {
-						for (let j = 0; j < tools[i].length; j++) {
-							core.drawIcon(
-								"outerUI",
-								tools[i][j],
-								H.RIGHT_BLOCK_LEFT + j * 28,
-								H.TOOL_BOX_TOP + 20 + i * 28,
-								28,
-								28
-							);
-						}
-					}
-				}
+				};
+				const toolBlock = this.isVertical ? V.tools : H.tools;
+				core.clearMap(
+					"outerUI",
+					toolBlock[0],
+					toolBlock[1],
+					toolBlock[2],
+					toolBlock[3]
+				);
+				drawTools([toolBlock[0], toolBlock[1]]);
 			};
+
+			_update_usefulConstants () {
+				const constants = this.isVertical ? [
+					["book", "fly"],
+					["scroll", "xxx"]
+				] : [
+					["book", "fly", "scroll", "xxx"],
+					[]
+				];
+				const drawConstants = (loc) => {
+					let delta = Array(2), offset = Array(2), size;
+					let rows = this.isVertical ? 2 : 1,
+							cols = this.isVertical ? 2 : 4;
+					delta = this.isVertical ? [24, 24] : [28, 0];
+					offset = this.isVertical ? [1, 2] : [0, 2];
+					size = this.isVertical ? 24 : 28;
+					for (let row = 0; row < rows; row++) {
+						for (let col = 0; col < cols; col++) {
+							core.drawIcon(
+								"outerUI",
+								constants[row][col],
+								loc[0] + col * delta[0] + offset[0],
+								loc[1] + row * delta[1] + offset[1],
+								size,
+								size
+							)
+						}
+					}
+				};
+				const constantsBlock = this.isVertical ? V.usefulConstants : H.usefulConstants;
+				core.clearMap(
+					"outerUI",
+					constantsBlock[0],
+					constantsBlock[1],
+					constantsBlock[2],
+					constantsBlock[3]
+				);
+				drawConstants([constantsBlock[0], constantsBlock[1]]);
+			}
 
 			_update_items() {
 				// 更新物品自动靠前补齐
-				// 还需要覆写有关物品获取的函数
-				const itemsList = core.initStatus.hero.flags.itemBoxList;
-				// const itemsList = ['book', 'fly'];
-				const size = 28;
-				let loc, rows, cols;
-				if (core.domStyle.isVertical) {
-					rows = 2;
-					cols = 8;
-					loc = [V.ITEM_BOX_LEFT + size * 4, V.BOTTOM_BLOCK_TOP];
-				} else {
-					rows = 4;
-					cols = 4;
-					loc = [H.RIGHT_BLOCK_LEFT, H.ITEM_BOX_TOP + size * 2];
-				};
-				core.clearMap("outerUI", loc[0], loc[1], 32 * cols, 32 * rows)
-				for (let row = 0; row < rows; row++) {
-					for (let col = 0; col < cols; col++) {
-						if (itemsList[row * rows + col]) {
-							core.drawIcon("outerUI", itemsList[row * rows + col], loc[0] + 28 * col, loc[1] + 28 * row, size, size)
+				// 详细说明请移步至"utile"插件
+				const drawItems = (loc) => {
+					let itemBox = core.status.hero.flags.itemBox;
+					let itemBoxList = itemBox.arr;
+					// let numberList = itemBox.num; 这里用不到，仅调试观察
+					// itemBox为一个对象，数据存在在该对象的的arr属性与num属性中
+					// console.log(itemBox, itemBoxList, numberList)
+					let rows, cols, arr, size, delta, offset;
+					rows = this.isVertical ? 2 : 5;
+					cols = this.isVertical ? 10 : 4;
+					arr = Array.from({length : rows}, () => Array(cols)); // 初始化arr
+					for (let row = 0; row < rows; row++) {
+						for (let col = 0; col < cols; col++) {
+							arr[row][col] = itemBoxList[row * cols + col]; // 将一维数组根据isVertical结构为二维数组
+						}
+					};
+					// console.log(itemBox, itemBoxList, numberList, arr)
+					size = this.isVertical ? 24 : 28;
+					delta = this.isVertical ? [24, 24] : [28, 28];
+					offset = this.isVertical ? [0, 0] : [0, 0];
+					for (let row = 0; row < rows; row++) {
+						for (let col = 0; col < cols; col++) {
+							if (itemBox.has(arr[row][col])) {
+								core.drawIcon(
+									"outerUI",
+									arr[row][col],
+									loc[0] + col * delta[0] + offset[0],
+									loc[1] + row * delta[1] + offset[1],
+									size,
+									size
+								);
+								if (core.itemCount(arr[row][col]) > 1) {
+									core.fillText(
+										"outerUI",
+										itemBox.getNum(arr[row][col]), // itemBox.getNum(arr[row][col])与core.itemCount(arr[row][col])都行
+										loc[0] + col * delta[0] + offset[0] + size * 0.8,
+										loc[1] + row * delta[1] + offset[1] + size * 0.85,
+										'#FFFFFF',
+										'12px SimSun'
+									)
+								}
+							}
 						}
 					}
-				}
+				};
+				const itemBlock = this.isVertical ? V.items : H.items;
+				core.clearMap(
+					"outerUI",
+					itemBlock[0],
+					itemBlock[1],
+					itemBlock[2],
+					itemBlock[3],
+				);
+				drawItems([itemBlock[0], itemBlock[1]])
 			};
 
 			// _update_infoWindow() {
@@ -2520,37 +2592,237 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			// 	this.selectedItem = null;
 			// 	this._update_infoWindow();
 			// };
-			_update_infoBar() {
-				core.setTextAlign('outerUI', 'left');
-				let text = this.infoText;
-				if (!text) text = INFO_BAR_DEFAULT_TEXT;
-				// const fontSize = core.domStyle.isVertical ? "bold 14px Verdana" : "bold 16px Verdana";
-				core.setFont("outerUI", this.font);
+		// 	_update_infoBar() {
+		// 		core.setTextAlign('outerUI', 'left');
+		// 		let text = this.infoText;
+		// 		if (!text) text = INFO_BAR_DEFAULT_TEXT;
+		// 		// const fontSize = core.domStyle.isVertical ? "bold 14px Verdana" : "bold 16px Verdana";
+		// 		// core.setFont("outerUI", this.font);
 				
-				if (core.domStyle.isVertical) {
-					core.clearMap("outerUI", 0, V.TOP_BAR_HEIGHT, V.GAMEVIEW_WIDTH, V.INFO_BAR_HEIGHT);
-					core.fillText("outerUI", text, 0, V.TOP_BAR_HEIGHT + 16, TEXT_COLOR);
-				} else {
-					core.clearMap("outerUI", 0, 0, H.GAMEVIEW_WIDTH, H.INFO_BAR_HEIGHT);
-					core.fillText("outerUI", text, 130, 18, TEXT_COLOR);
-				}
+		// 		if (core.domStyle.isVertical) {
+		// 			core.clearMap("outerUI", 0, V.TOP_BAR_HEIGHT, V.GAMEVIEW_WIDTH, V.INFO_BAR_HEIGHT);
+		// 			core.fillText("outerUI", text, 0, V.TOP_BAR_HEIGHT + 16, TEXT_COLOR);
+		// 		} else {
+		// 			core.clearMap("outerUI", 0, 0, H.GAMEVIEW_WIDTH, H.INFO_BAR_HEIGHT);
+		// 			core.fillText("outerUI", text, 130, 18, TEXT_COLOR);
+		// 		}
 
-				core.setTextAlign('outerUI', 'center');
-			};
-			print(text) {
-				this.infoText = text;
-				this._update_infoBar();
-			};
-			clearInfo() {
-				// this.clearItemInfo();
-				this.infoText = ""; // 清空当前文本
-				this._update_infoBar();
-			}
-		}
+		// 		core.setTextAlign('outerUI', 'center');
+		// 	};
+		// 	print(text) {
+		// 		this.infoText = text;
+		// 		this._update_infoBar();
+		// 	};
+		// 	clearInfo() {
+		// 		// this.clearItemInfo();
+		// 		this.infoText = ""; // 清空当前文本
+		// 		this._update_infoBar();
+		// 	}
+		};
 
 		core.ui.statusBar = new StatusBar();
 		core.control.clearStatusBar = function () {
 			core.clearMap("outerUI");
 		};
+
+		// outerUI点击事件
+		outerUI.onclick = function (e) {
+			try {
+				e.preventDefault();
+				if (!core.isPlaying()) return false;
+				const left = core.dom.gameGroup.offsetLeft;
+				const top = core.dom.gameGroup.offsetTop;
+				const px = parseInt((e.clientX - left) / core.domStyle.scale);
+				const py = parseInt((e.clientY - top) / core.domStyle.scale);
+				core.ui.statusBar.onclick(px, py); // 在下面class StatusBar中定义
+			} catch (ee) {
+				console.log(ee);
+			}
+		};
 	},
+	"override": function () {
+		// project/icons.png的裁剪函数，改为先垂直裁剪，完毕后接下下一列垂直裁剪（原来正好相反）
+		// 使用x，y替换原来的i，j，提高可读性
+		core.utils.splitImage = function (image, width, height) {
+			if (typeof image == "string") {
+					image = core.getMappedName(image);
+					image = core.material.images.images[image];
+			}
+			if (!image) return [];
+			width = width || 32;
+			height = height || width;
+			const canvas = document.createElement("canvas");
+			const ctx = canvas.getContext("2d");
+			let ans = [];
+			for (let x = 0; x < image.width; x += width) {
+					for (let y = 0; y < image.height; y += height) {
+							let w = Math.min(width, image.width - x), h = Math.min(height, image.height - y);
+							canvas.width = w; canvas.height = h;
+							core.drawImage(ctx, image, x, y, w, h, 0, 0, w, h);
+							let img = new Image();
+							img.src = canvas.toDataURL("image/png");
+							ans.push(img);
+					}
+			}
+			return ans;
+		};
+
+		core.statusBar.icons = {
+			'floor': 0,
+			'name': 1,
+			'hp': 2,
+			'atk': 3,
+			'def': 4,
+			'money': 5,
+			'lv': 6,
+			'mana': 7,
+			'mdef': 8,
+			'exp': 9,
+			'shop': 10,
+			'back': 11,
+			'forward': 12,
+			'keyboard': 13,
+			'settings': 14,
+			'save': 15,
+			'load': 16,
+			'bag': 17,
+			'play': 18,
+			'pause': 19,
+			'stop': 20,
+			'speedDown': 21,
+			'speedUp': 22,
+			'rewind': 23,
+			'book': 24,
+			'fly': 25,
+			'scroll': 26,
+			'xxx': 27,
+			'equip': 28,
+			'skill': 29,
+			'battle': 30,
+			'yyy': 31
+		};
+
+		actions.prototype._getClickLoc = function (x, y) {
+			let size = 32 * core.domStyle.scale;
+			let left = main.dom.gameDraw.offsetLeft + main.dom.gameGroup.offsetLeft;
+			let top = main.dom.gameDraw.offsetTop + main.dom.gameGroup.offsetTop;
+			let loc = { 'x': Math.max(x - left, 0), 'y': Math.max(y - top, 0), 'size': size };
+			return loc;
+		};
+
+		core.control.controldata.updateStatusBar = function() {
+			core.ui.statusBar.update();
+			// 下面两行不动
+			core.updateCheckBlock();
+			core.updateDamage();
+		};
+
+		core.control._updateStatusBar_setToolboxIcon = function () {
+			return;
+		};
+
+		events.prototype.getItem = function (id, num, x, y, isGentleClick, callback) {
+			if (num == null) num = 1;
+			let item = core.material.items[id];
+			let itemCls = item.cls;
+			let itemName = item.name;
+			let text;
+			core.removeBlock(x, y);
+			core.items.getItemEffect(id, num);
+			if (item.itemEffectTip)
+				text = core.replaceText(item.itemEffectTip);
+			else
+				text = '你得到了 ' + itemName;
+			core.drawTip(text, id);
+
+			// --- 首次获得道具的提示
+			if (!core.hasFlag("__itemHint__")) core.setFlag("__itemHint__", []);
+			var itemHint = core.getFlag("__itemHint__");
+			if (core.flags.itemFirstText && itemHint.indexOf(id) < 0 && itemCls != 'items') {
+					var hint = item.text || "该道具暂无描述";
+					try {
+							hint = core.replaceText(hint);
+					} catch (e) { }
+					if (!core.status.event.id || core.status.event.id == 'action') {
+							core.insertAction("\t[" + itemName + "," + id + "]" + hint + "\n" +
+								(id.endsWith('Key') ? "（钥匙类道具，遇到对应的门时自动打开）" :
+								itemCls == 'tools' ? "（消耗类道具，请按T在道具栏使用）" : 
+								itemCls == 'constants' ? "（永久类道具，请按T在道具栏使用）" :
+								itemCls == 'equips' ? "（装备类道具，请按Q在装备栏进行装备）" : ""));
+					}
+					itemHint.push(id);
+			}
+
+			if (itemCls == "equips") { // 记得修改装备的cls为equips（编辑器中即可修改）
+				if (id.startsWith("sword")) core.status.hero.equipment[0] = id;
+				else if (id.startsWith("shield")) core.status.hero.equipment[1] = id;
+			} else if (itemCls == "tools" && !id.endsWith("Key")) { // 钥匙不算在内
+				core.status.hero.flags.itemBox.add(id);
+			}
+
+			this.afterGetItem(id, x, y, isGentleClick);
+			if (callback) callback();
+		}
+	},
+	"utils": function () {
+		/** 
+		 * 该插件是为了实现：物品框每次获取物品自动插入到最前面的位置，而不是固定位置，修改较多
+		 * 逻辑：每次更新绘制时，我们需要一张“地图”来告诉程序以怎样的方式绘图，而这张地图就是一个二维数组的flag，
+		 * 然后，我们我们需要去告诉程序何时何位置去如何绘图，
+		 * 理想情况下是初始化一个全null的数组，当角色去拾取一个新物品时，我们需要去遍历这个数组，并判断该数组是否存在该物品，根据其存在与否分别绘图，
+		 * 而如何实现数组判断元素存在与否就是关键，如果是采用遍历的方法，一方面是其时间复杂度为O(n)，另一方面就是代码臃肿（想想先遍历查找，再遍历绘图……）
+		 * 这里采用的方法就是利用集合进行辅助判断（集合的底层逻辑是计算哈希值，粗糙的说就是能够直达索引）
+		*/
+		class DedupArray {
+			// 该类有两个属性，一个数组（用于操作数据），一个集合（用于辅助判断）
+			constructor(size) {
+				this.arr = new Array(size).fill(null);
+				this.set = new Set();
+				this.num = new Array(size).fill(0);
+			}
+			// 判断是否存在
+			has(value) {
+				return this.set.has(value);
+			}
+			// 获取数量
+			getNum(value) {
+				const index = this.arr.indexOf(value);
+				return this.num[index];
+			}
+			// 判断是否存在或者数组已满与否，根据不同条件实现添加与更新
+			add(value) {
+				if (this.set.has(value)) {
+					const index = this.arr.indexOf(value);
+					this.num[index] += 1;
+				} else {
+					const index = this.arr.indexOf(null);
+					if (index < 0) return;
+					this.arr[index] = value;
+					this.num[index] = 1;
+					this.set.add(value);
+				}
+			}
+			// 删除或减少某值
+			remove(value) {
+				if (!this.set.has(value)) return;	
+				const index = this.arr.indexOf(value);
+				if (this.num[index] > 1) {
+					this.num[index] -= 1;
+				} else {
+					this.arr[index] = null;
+					this.num[index] = 0;
+					this.set.delete(value);
+				}
+			}
+		};
+		// 这一步的原因说起来有点复杂，因为函数转发在core.js的第一步，而此时core.status还是undefined，
+		// 而我们又需要在core.status.hero.flags中定义一个itemBox，也没法直接在数据中定义，
+		// 因此我们需要在游戏开始时用core.dedupArray()来初始化，在functions.js的resetGame中新添一行：
+		// core.status.hero.flags.itemBox = core.dedupArray(20);
+		// 然后再移步override中的getItem
+		this.dedupArray = function (size) {
+			let arr = new DedupArray(size);
+			return arr;
+		}
+	}
 }
